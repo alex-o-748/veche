@@ -271,6 +271,35 @@ export const decideFortressTarget = (state) => {
 };
 
 /**
+ * What an AI faction puts to the Veche: a campaign, then a fortress.
+ * A proposal is made only if at least two factions would back it, judged from
+ * what everyone can see (money, strength, the map), and the proposer is one of them.
+ *
+ * candidates: the factions that may propose (AI seats); backs(state, p) says whether
+ * faction p would back it (default: the AI's own vote). The simulator passes its
+ * own `backs` for factions that play a fixed strategy.
+ * Returns { proposer, targetRegion } or null.
+ */
+const proposeIfBacked = (state, targetRegion, candidates, backs) => {
+  if (!targetRegion) return null;
+  const backers = [0, 1, 2].filter((p) => backs(state, p));
+  const proposer = candidates.find((p) => backers.includes(p));
+  return backers.length >= 2 && proposer !== undefined ? { proposer, targetRegion } : null;
+};
+
+export const decideCampaignProposal = (state, candidates = [0, 1, 2], backs = decideAttackVote) => {
+  if (state.attackPlanning || state.vecheHeld?.attack) return null;
+  const targetRegion = decideAttackTarget(state);
+  // Each backer is judged against the campaign as it would be put to the vote
+  return proposeIfBacked({ ...state, attackTarget: targetRegion }, targetRegion, candidates, backs);
+};
+
+export const decideFortressProposal = (state, candidates = [0, 1, 2], backs = decideFortressVote) => {
+  if (state.fortressPlanning || state.vecheHeld?.fortress) return null;
+  return proposeIfBacked(state, decideFortressTarget(state), candidates, backs);
+};
+
+/**
  * Decide whether to vote for an attack during Veche phase.
  * Returns true (join) or false (decline).
  */

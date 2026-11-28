@@ -70,30 +70,25 @@ export function playGame(engine, options = {}) {
 
     state = nextPhase(state); // events → veche
 
-    // --- VECHE phase: a campaign, then a fortress ---
-    const target = engine.decideAttackTarget(state);
-    if (target) {
-      const planned = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: target }).newState;
-      const votes = [0, 1, 2].map((p) => pays(p) && engine.decideAttackVote(planned, p));
-      if (votes.filter(Boolean).length >= 2) {
-        state = planned;
-        for (let p = 0; p < 3; p++) {
-          state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: votes[p] }, p).newState;
-        }
-        state = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }).newState;
+    // --- VECHE phase: a campaign, then a fortress, proposed as the AI proposes them in play ---
+    const campaign = engine.decideCampaignProposal(state, [0, 1, 2], (s, p) => pays(p) && engine.decideAttackVote(s, p));
+    if (campaign) {
+      state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: campaign.targetRegion, proposer: campaign.proposer }).newState;
+      const votes = [0, 1, 2].map((p) => pays(p) && engine.decideAttackVote(state, p));
+      for (let p = 0; p < 3; p++) {
+        state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: votes[p] }, p).newState;
       }
+      state = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }).newState;
     }
 
-    const site = engine.decideFortressTarget(state);
-    if (site) {
+    const fortress = engine.decideFortressProposal(state, [0, 1, 2], (s, p) => pays(p) && engine.decideFortressVote(s, p));
+    if (fortress) {
       const votes = [0, 1, 2].map((p) => pays(p) && engine.decideFortressVote(state, p));
-      if (votes.filter(Boolean).length >= 2) {
-        state = applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: site }).newState;
-        for (let p = 0; p < 3; p++) {
-          state = applyAction(state, { type: ActionTypes.VOTE_FORTRESS, vote: votes[p] }, p).newState;
-        }
-        state = applyAction(state, { type: ActionTypes.EXECUTE_FORTRESS }).newState;
+      state = applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: fortress.targetRegion, proposer: fortress.proposer }).newState;
+      for (let p = 0; p < 3; p++) {
+        state = applyAction(state, { type: ActionTypes.VOTE_FORTRESS, vote: votes[p] }, p).newState;
       }
+      state = applyAction(state, { type: ActionTypes.EXECUTE_FORTRESS }).newState;
     }
 
     if (options.onTurn) options.onTurn(state);

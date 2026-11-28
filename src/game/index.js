@@ -31,6 +31,7 @@ export {
   RULESETS,
   getRules,
   RELIGIOUS_BUILDING_TYPES,
+  createVecheState,
   createRegionBuildings,
   createInitialRegions,
   createInitialPlayers,
@@ -112,6 +113,8 @@ export {
   decideFortressVote,
   decideAttackTarget,
   decideFortressTarget,
+  decideCampaignProposal,
+  decideFortressProposal,
 } from './ai.js';
 
 // Actions (main entry point for state mutations)
