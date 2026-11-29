@@ -17,6 +17,9 @@ import {
   getRules,
   decideCampaignProposal,
   decideFortressProposal,
+  decideFortressVote,
+  getFortressFunding,
+  canAffordFortress,
 } from '../src/game/index.js';
 
 const attackCard = eventDeck.find((e) => e.id === 'order_attack_100');
@@ -64,6 +67,53 @@ test('a fortress split 3 ways gives 2 Glory each', () => {
   assert.equal(newState.regions.ostrov.fortress, true);
   assert.deepEqual(newState.players.map((p) => p.glory), [2, 2, 2]);
   assert.deepEqual(newState.players.map((p) => p.money), [1, 1, 1]);
+});
+
+// Propose a fortress at Ostrov and have each faction vote as given
+const voteFortress = (state, votes) => {
+  state = applyAction({ ...state, phase: 'veche' }, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov' }).newState;
+  votes.forEach((vote, p) => { state = applyAction(state, { type: ActionTypes.VOTE_FORTRESS, vote }, p).newState; });
+  return state;
+};
+
+test('a contributor short of an even share pays what they have; the others cover the rest', () => {
+  const state = voteFortress(giveMoney(createInitialGameState(), [1.75, 3, 2.5]), [true, true, true]);
+  // An even split (2 each) is beyond the Nobles; the odd quarter falls to the wealthiest
+  assert.deepEqual(getFortressFunding(state).shares, [1.75, 2.25, 2]);
+  const { newState, result } = applyAction(state, { type: ActionTypes.EXECUTE_FORTRESS });
+  assert.equal(result.type, 'fortress_built');
+  assert.deepEqual(newState.players.map((p) => p.money), [0, 0.75, 0.5]);
+  // Glory follows the coins each paid
+  assert.deepEqual(newState.players.map((p) => p.glory), [1.75, 2.25, 2]);
+  assert.equal(newState.lastOutcome.then.key, 'glory.earnedShares');
+});
+
+test('a fortress the contributors cannot pay for between them is not built', () => {
+  const state = voteFortress(giveMoney(createInitialGameState(), [1.75, 3, 2.5]), [true, false, true]);
+  const funding = getFortressFunding(state);
+  assert.equal(funding.funded, false);
+  assert.equal(funding.raised, 4.25);
+  assert.equal(applyAction(state, { type: ActionTypes.CANCEL_FORTRESS }, 0).error, undefined);
+  assert.equal(applyAction(state, { type: ActionTypes.EXECUTE_FORTRESS }).result.type, 'fortress_cancelled');
+});
+
+test('a fortress cannot be proposed when the factions hold less than its cost between them', () => {
+  const state = { ...giveMoney(createInitialGameState(), [1.75, 2.25, 1.75]), phase: 'veche' };
+  assert.equal(canAffordFortress(state), false);
+  assert.ok(applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov' }, 1).error);
+  assert.equal(decideFortressProposal(state, [0, 1, 2]), null);
+  // A quarter more and they can
+  const enough = giveMoney(state, [2, 2.25, 1.75]);
+  assert.equal(applyAction(enough, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov' }, 1).error, undefined);
+});
+
+test('AI factions back a fortress with an even share in hand, if the others can pay for it', () => {
+  let state = voteFortress(giveMoney(createInitialGameState(), [2, 4, 1.5]), []); // nobody has voted yet
+  assert.equal(decideFortressVote(state, 0), true);
+  assert.equal(decideFortressVote(state, 2), false); // keeps a thin purse for buildings
+  // Once the Merchants decline, the rest cannot pay for it
+  state = applyAction(state, { type: ActionTypes.VOTE_FORTRESS, vote: false }, 1).newState;
+  assert.equal(decideFortressVote(state, 0), false);
 });
 
 test('a won campaign gives each attacker 2 Glory; a lost one none', () => {
@@ -153,8 +203,8 @@ test('AI factions propose a campaign and a fortress the veche would back', () =>
 
 test('Glory is never halved for Merchants', () => {
   const merchant = { faction: 'Merchants', improvements: 4, religiousBuildings: 2, bonusPoints: 1, glory: 5 };
-  // 6 building VP × 0.6 + 1 bonus + 5 Glory
-  assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState())), 6 * 0.6 + 1 + 5);
+  // 6 building VP × 0.55 + 1 bonus + 5 Glory
+  assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState())), 6 * 0.55 + 1 + 5);
   // Classic rules: × 0.5
   assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState({ ruleset: 'classic' }))), 3 + 1 + 5);
 });

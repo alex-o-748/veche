@@ -1,7 +1,7 @@
 // AI Player decision engine
 // Simple heuristic-based AI for filling empty player slots
 
-import { EXPEDITION_COST, EXPEDITION_MAX_PER_GAME, getRules } from './state.js';
+import { EXPEDITION_COST, EXPEDITION_MAX_PER_GAME, FORTRESS_COST_TOTAL, getRules } from './state.js';
 import {
   getValidRepublicAttackTargets,
   getRegionsForFortress,
@@ -10,6 +10,7 @@ import {
   PSKOV_NEIGHBOURS,
 } from './regions.js';
 import { calculateTotalStrength } from './combat.js';
+import { getTreasury } from './actions.js';
 import { randomInt } from './random.js';
 
 // Defense costs 1 per defender. Reserve enough to cover our share.
@@ -333,9 +334,10 @@ export const decideAttackVote = (state, playerIndex) => {
  * Returns true (fund) or false (decline).
  */
 export const decideFortressVote = (state, playerIndex) => {
-  const player = state.players[playerIndex];
-  const costPerParticipant = 6 / 3;
-
-  // Fund fortress if we can afford it - fortresses are always useful
-  return player.money >= costPerParticipant;
+  // Fortresses are always useful, but a thin purse is kept for buildings: join only with
+  // an even three-way share in hand, and only if the factions that have not declined hold
+  // enough between them to pay for it (anyone short pays what they have, others cover the rest)
+  if (state.players[playerIndex].money < FORTRESS_COST_TOTAL / 3) return false;
+  const stillIn = [0, 1, 2].filter((i) => state.fortressVotes?.[i] !== false);
+  return getTreasury(state, stillIn) >= FORTRESS_COST_TOTAL;
 };

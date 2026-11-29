@@ -133,6 +133,8 @@ export {
   calculateIncome,
   getAttackFunding,
   getFortressFunding,
+  getTreasury,
+  canAffordFortress,
   calculateBuildingVictoryPoints,
   voteOnEvent,
   resolveCurrentEvent,

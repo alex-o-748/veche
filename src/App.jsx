@@ -60,6 +60,8 @@ import {
   getAvailableBuildings as getAvailableBuildingsPure,
   getAttackFunding,
   getFortressFunding,
+  getTreasury,
+  canAffordFortress,
 
   // AI
   decideConstruction,
@@ -511,6 +513,8 @@ const PskovGame = ({ onMenu }) => {
 
   // ---- Rules: everything below goes through the shared rules engine (src/game) ----
   const rules = getRules(gameState);
+  // Who would pay what for the fortress under debate, as the votes stand
+  const fortressFunding = getFortressFunding(gameState);
 
   // Local games apply an action through the engine; online games send it to the server,
   // which runs the same engine. `actor` is the player the action is for (validated).
@@ -551,6 +555,9 @@ const PskovGame = ({ onMenu }) => {
     }
     if (params.faction) out.faction = t(`factions.${params.faction}`);
     if (Array.isArray(params.factions)) out.factions = params.factions.map((f) => t(`factions.${f}`)).join(' & ');
+    if (Array.isArray(params.shares)) {
+      out.shares = params.shares.map((sh) => `${t(`factions.${sh.faction}`)} +${fmtCoins(sh.amount, i18n.language)}`).join(', ');
+    }
     return out;
   };
   const describeOutcome = (outcome) => {
@@ -1014,7 +1021,7 @@ const PskovGame = ({ onMenu }) => {
                       t('game.victoryPoints'),
                       t('glory.vpBuildings', { count: Math.round(calculateBuildingVictoryPoints(player, rules) * 10) / 10 }),
                       player.bonusPoints > 0 && t('glory.vpBonus', { count: Math.round(player.bonusPoints * 10) / 10 }),
-                      rules.glory && t('glory.vpGlory', { count: player.glory || 0 }),
+                      rules.glory && t('glory.vpGlory', { count: Math.round((player.glory || 0) * 10) / 10 }),
                     ].filter(Boolean).join('\n')}
                   >
                     <div className="relative text-sm sm:text-lg font-bold text-ink leading-none lining-nums tabular-nums">
@@ -1964,7 +1971,7 @@ const PskovGame = ({ onMenu }) => {
                   <button
                     key={regionName}
                     onClick={() => initiateFortressBuild(regionName)}
-                    disabled={gameState.fortressPlanning !== null || gameState.vecheHeld?.fortress}
+                    disabled={gameState.fortressPlanning !== null || gameState.vecheHeld?.fortress || !canAffordFortress(gameState)}
                     className="btn-accent px-4 py-2 text-sm"
                   >
                     <div className="font-medium">{t('veche.buildFortress')}</div>
@@ -1978,6 +1985,9 @@ const PskovGame = ({ onMenu }) => {
             )}
             {gameState.vecheHeld?.fortress && gameState.fortressPlanning === null && (
               <p className="text-xs text-ink-muted mt-2">{t('veche.fortressHeld')}</p>
+            )}
+            {!gameState.vecheHeld?.fortress && gameState.fortressPlanning === null && !canAffordFortress(gameState) && (
+              <p className="text-xs text-ink-muted mt-2">{coinify(t('veche.treasuryShort', { total: fmtCoins(getTreasury(gameState), i18n.language) }))}</p>
             )}
 
             {/* Fortress Planning Interface */}
@@ -1996,8 +2006,10 @@ const PskovGame = ({ onMenu }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                   {gameState.players.map((player, index) => {
                     const hasDecided = gameState.fortressVotes[index] !== null;
-                    const canAfford = player.money >= 2;
+                    const canAfford = player.money > 0;
                     const canControl = mode === 'online' ? index === playerId : !aiPlayers[index];
+                    // What this faction pays if it gets built with the contributors so far
+                    const share = fortressFunding.funded ? fortressFunding.shares[index] : 0;
 
                     return (
                       <div key={index} className={voteColumnClass(index)}>
@@ -2012,8 +2024,15 @@ const PskovGame = ({ onMenu }) => {
                               : 'btn-secondary opacity-60 cursor-not-allowed'
                             }`}
                           >
-                            {gameState.fortressVotes[index] === true ? t('veche.contributing') :
-                             !canAfford ? coinify(t('events.needMoney', { amount: 2 }))
+                            {gameState.fortressVotes[index] === true ? (
+                               share > 0 ? (
+                                 <>
+                                   {t('veche.contributing')}
+                                   <span className="block text-[11px] font-normal opacity-90">{coinify(t('veche.pays', { cost: fmtCoins(share, i18n.language) }))}</span>
+                                 </>
+                               ) : t('veche.contributing')
+                             ) :
+                             !canAfford ? t('veche.noCoins')
                              : rules.glory ? (
                                <>
                                  {t('veche.contribute')}
@@ -2040,11 +2059,8 @@ const PskovGame = ({ onMenu }) => {
                 {gameState.fortressVotes.filter(v => v !== null).length === 3 && (
                   <div className="text-center">
                     {(() => {
-                      const funding = getFortressFunding(gameState);
+                      const funding = fortressFunding;
                       const participants = funding.participants.length;
-                      const costPerParticipant = funding.costPerParticipant;
-                      const allCanAfford = funding.cannotAfford.length === 0;
-                      const insufficientFunds = funding.cannotAfford.map((i) => gameState.players[i].faction);
 
                       if (participants === 0) {
                         return (
@@ -2053,19 +2069,23 @@ const PskovGame = ({ onMenu }) => {
                             <button onClick={cancelFortress} className="btn-secondary px-4 py-2 text-sm">{t('veche.cancelConstruction')}</button>
                           </div>
                         );
-                      } else if (!allCanAfford) {
+                      } else if (!funding.funded) {
                         return (
                           <div>
-                            <p className="text-war mb-2 text-sm">{coinify(t('veche.cannotAffordShare', { factions: insufficientFunds.map(f => t(`factions.${f}`)).join(', '), cost: fmtCoins(costPerParticipant, i18n.language) }))}</p>
+                            <p className="text-war mb-2 text-sm">{coinify(t('veche.fortressShortfall', { raised: fmtCoins(funding.raised, i18n.language) }))}</p>
                             <button onClick={cancelFortress} className="btn-secondary px-4 py-2 text-sm">{t('veche.cancelConstruction')}</button>
                           </div>
                         );
                       } else {
                         return (
                           <div>
-                            <p className="text-good mb-2 text-sm">{coinify(t('veche.contributors', { count: participants, cost: fmtCoins(costPerParticipant, i18n.language) }))}</p>
+                            <p className="text-good mb-2 text-sm">{coinify(t('veche.fortressShares', {
+                              shares: funding.participants
+                                .map((i) => `${t(`factions.${gameState.players[i].faction}`)} ${fmtCoins(funding.shares[i], i18n.language)}○`)
+                                .join(' · '),
+                            }))}</p>
                             {rules.glory && (
-                              <p className="text-xs text-ink-light mb-2">{t('glory.fortressStake', { glory: costPerParticipant * GLORY_PER_COIN })}</p>
+                              <p className="text-xs text-ink-light mb-2">{t('glory.fortressStake', { glory: fmtCoins(GLORY_PER_COIN, i18n.language) })}</p>
                             )}
                             <div className="flex gap-2 justify-center">
                               <button onClick={executeFortressBuild} className="btn-accent px-4 py-2 text-sm">{t('veche.buildFortressButton')}</button>
@@ -2175,7 +2195,7 @@ const PskovGame = ({ onMenu }) => {
                         </>
                       )}
                       {player.breakdown.bonus > 0 && <span>{t('end.bonus', { count: Math.round(player.breakdown.bonus * 10) / 10 })}</span>}
-                      {player.breakdown.glory > 0 && <span className="text-accent font-medium">{t('end.glory', { count: player.breakdown.glory })}</span>}
+                      {player.breakdown.glory > 0 && <span className="text-accent font-medium">{t('end.glory', { count: Math.round(player.breakdown.glory * 10) / 10 })}</span>}
                     </div>
                   </div>
                   {/* Plinth */}

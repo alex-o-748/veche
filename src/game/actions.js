@@ -25,7 +25,7 @@ import {
 } from './state.js';
 import { countRepublicRegions, getValidRepublicAttackTargets, getRegionsForFortress } from './regions.js';
 import { getIncomeModifier, updateEffects as updateEffectsHelper } from './effects.js';
-import { executeAttack as executeAttackCombat, awardGlory } from './combat.js';
+import { executeAttack as executeAttackCombat } from './combat.js';
 import { drawEvent, resolveEvent as resolveEventHelper } from './events.js';
 import { randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
@@ -170,6 +170,7 @@ const validateVecheAction = (state, action) => {
       if (!getRegionsForFortress(state.regions).includes(action.targetRegion)) {
         return { error: 'A fortress cannot be built there' };
       }
+      if (!canAffordFortress(state)) return { error: 'The factions cannot pay for a fortress between them' };
       return { valid: true };
 
     case ActionTypes.EXECUTE_FORTRESS:
@@ -665,17 +666,48 @@ export const voteOnFortress = (state, playerIndex, vote) => {
   return { ...state, fortressVotes: newVotes };
 };
 
-// Who would fund the fortress as votes stand, what each pays, and whether it gets built
+const COIN_QUARTER = 0.25;
+const EPSILON = 1e-9;
+const purse = (state, playerIndex) => Math.max(0, state.players[playerIndex].money);
+
+// The coins the given factions hold between them (default: the whole Republic)
+export const getTreasury = (state, playerIndices = [0, 1, 2]) =>
+  playerIndices.reduce((sum, i) => sum + purse(state, i), 0);
+
+// A fortress can be put to the Veche only if the factions can pay for it between them
+export const canAffordFortress = (state) => getTreasury(state) >= FORTRESS_COST_TOTAL - EPSILON;
+
+// Who would fund the fortress as votes stand, what each pays, and whether it gets built.
+// Contributors split the cost evenly. One who cannot pay a full share gives all they
+// have and the others make up the rest, in quarter coins (the wealthiest pay any odd
+// quarter). It gets built if the contributors hold the full cost between them.
+// shares[i]: what faction i pays (0 if not contributing, or if it is not funded).
 export const getFortressFunding = (state) => {
-  const participants = state.fortressVotes.map((v, i) => (v === true ? i : -1)).filter((i) => i >= 0);
-  const costPerParticipant = participants.length > 0 ? FORTRESS_COST_TOTAL / participants.length : 0;
-  const cannotAfford = participants.filter((i) => state.players[i].money < costPerParticipant);
-  return {
-    participants,
-    costPerParticipant,
-    cannotAfford,
-    funded: participants.length > 0 && cannotAfford.length === 0,
-  };
+  const participants = (state.fortressVotes || []).map((v, i) => (v === true ? i : -1)).filter((i) => i >= 0);
+  const raised = getTreasury(state, participants);
+  const funded = participants.length > 0 && raised >= FORTRESS_COST_TOTAL - EPSILON;
+  const shares = [0, 0, 0];
+  if (!funded) return { participants, shares, raised, funded };
+
+  // Poorest first: whoever cannot cover an even share of what is left pays all they have
+  let remaining = FORTRESS_COST_TOTAL;
+  const open = [...participants].sort((a, b) => purse(state, a) - purse(state, b));
+  while (open.length > 1 && purse(state, open[0]) < remaining / open.length - EPSILON) {
+    const p = open.shift();
+    shares[p] = purse(state, p);
+    remaining -= shares[p];
+  }
+
+  // The rest split what is left evenly, rounded down to a quarter coin; the odd quarters
+  // fall to the wealthiest. Everyone here holds at least an even share, so it always fits.
+  const base = Math.floor(remaining / open.length / COIN_QUARTER + EPSILON) * COIN_QUARTER;
+  let odd = Math.max(0, remaining - base * open.length);
+  open.reverse().forEach((p) => {
+    const extra = Math.max(0, Math.min(odd, COIN_QUARTER, purse(state, p) - base));
+    shares[p] = base + extra;
+    odd -= extra;
+  });
+  return { participants, shares, raised, funded };
 };
 
 export const executeFortressAction = (state) => {
@@ -694,17 +726,22 @@ export const executeFortressAction = (state) => {
     };
   }
 
-  const cost = funding.costPerParticipant;
-  const paid = players.map((player, index) =>
-    funding.participants.includes(index) ? { ...player, money: player.money - cost } : player
-  );
+  const { shares } = funding;
   // Glory: every coin paid toward a fortress that gets built
-  const glory = getRules(state).glory ? cost * GLORY_PER_COIN : 0;
-  const newPlayers = awardGlory(paid, funding.participants, glory);
+  const gloryPerCoin = getRules(state).glory ? GLORY_PER_COIN : 0;
+  const glory = shares.map((share) => share * gloryPerCoin);
+  const newPlayers = players.map((player, index) =>
+    shares[index] > 0
+      ? { ...player, money: player.money - shares[index], glory: (player.glory || 0) + glory[index] }
+      : player
+  );
 
-  const gloryOutcome = glory > 0
-    ? createOutcome('glory.earned', { factions: funding.participants.map((i) => players[i].faction), amount: glory })
-    : null;
+  const earners = funding.participants.filter((i) => glory[i] > 0);
+  const evenGlory = earners.every((i) => glory[i] === glory[earners[0]]);
+  const gloryOutcome = earners.length === 0 ? null
+    : evenGlory
+      ? createOutcome('glory.earned', { factions: earners.map((i) => players[i].faction), amount: glory[earners[0]] })
+      : createOutcome('glory.earnedShares', { shares: earners.map((i) => ({ faction: players[i].faction, amount: glory[i] })) });
 
   return {
     newState: setOutcome(
@@ -723,7 +760,7 @@ export const executeFortressAction = (state) => {
       createOutcome('battle.fortressBuilt', { region: fortressTarget }, gloryOutcome),
       `Fortress built in ${formatRegionName(fortressTarget)}! (+10 defense bonus)`
     ),
-    result: { type: 'fortress_built', region: fortressTarget, glory },
+    result: { type: 'fortress_built', region: fortressTarget, shares, glory },
   };
 };
 

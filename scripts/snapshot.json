@@ -1044,7 +1044,7 @@
     ],
     [
      "Merchants",
-     21.4
+     20.450000000000003
     ]
    ]
   }
@@ -2077,7 +2077,7 @@
    "scores": [
     [
      "Merchants",
-     20.6
+     19.55
     ],
     [
      "Nobles",
@@ -3095,7 +3095,7 @@
      },
      {
       "faction": "Merchants",
-      "money": 3.875,
+      "money": 0.125,
       "improvements": 14,
       "religiousBuildings": 7,
       "weapons": 2,
@@ -3106,7 +3106,7 @@
      },
      {
       "faction": "Commoners",
-      "money": 2.25,
+      "money": 0,
       "improvements": 6,
       "religiousBuildings": 3,
       "weapons": 2,
@@ -3121,7 +3121,7 @@
      "ostrov": "republic+fort 1111",
      "izborsk": "order 0000",
      "skrynnitsy": "republic+fort 1111",
-     "gdov": "republic 0001",
+     "gdov": "republic+fort 0001",
      "pechory": "order 0000",
      "bearhill": "order 0000"
     },

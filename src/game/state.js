@@ -82,9 +82,10 @@ export let GLORY_PER_COIN = 1;
 
 // Merchant buildings sit safe inside Pskov, so they are worth less VP.
 // Building VP only: Glory and bonus points are never multiplied.
-// Classic rules use ×0.5; with Glory and the siege, ×0.6 keeps Merchants near a 30% win rate.
+// Classic rules use ×0.5; with Glory and the siege, ×0.55 keeps Merchants near a 30% win rate
+// (they cover most fortress shortfalls, and that Glory is never multiplied).
 export const MERCHANT_VP_MULTIPLIER = 0.5;
-export const MERCHANT_VP_MULTIPLIER_STANDARD = 0.6;
+export const MERCHANT_VP_MULTIPLIER_STANDARD = 0.55;
 
 // Balance experiments only (simulate.js --glory= / --merchant-vp=): override the tuning knobs
 export let merchantVpOverride = null;
