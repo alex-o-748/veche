@@ -24,6 +24,10 @@ export {
   DEFENSE_COST_PER_PLAYER,
   ATTACK_COST_PER_PLAYER,
   GLORY_PER_COIN,
+  ELECTION_TURNS,
+  PRESTIGE_PER_TERM,
+  CHURCH_INFLUENCE,
+  VOEVODA_STRENGTH_BONUS,
   MERCHANT_VP_MULTIPLIER,
   MERCHANT_VP_MULTIPLIER_STANDARD,
   getMerchantVpMultiplier,
@@ -60,6 +64,22 @@ export { random, randomInt, setRandomSource, createSeededRandom } from './random
 
 // Outcomes (result codes the UI translates)
 export { createOutcome, setOutcome } from './outcome.js';
+
+// Offices: the Voevoda and the Posadnik
+export {
+  OFFICES,
+  getOffices,
+  officesInPlay,
+  isElectionTurn,
+  getNextElectionTurn,
+  getOfficeOf,
+  getInfluence,
+  getVoevodaBonus,
+  getProposers,
+  getCastingVote,
+  getElectionOffers,
+  allOffersIn,
+} from './offices.js';
 
 // Effects management
 export {
@@ -115,6 +135,8 @@ export {
   decideFortressTarget,
   decideCampaignProposal,
   decideFortressProposal,
+  decideElectionBid,
+  decideElectionTieWinner,
 } from './ai.js';
 
 // Actions (main entry point for state mutations)

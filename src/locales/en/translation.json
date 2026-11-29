@@ -497,7 +497,12 @@
     "startPlaying": "Start Playing",
     "close": "Got It",
     "helpButton": "?",
-    "goal4": "Glory: every coin you pay toward a defence or campaign that wins, or a fortress that gets built, earns 1 VP"
+    "goal4": "Glory: every coin you pay toward a defence or campaign that wins, or a fortress that gets built, earns 1 VP",
+    "officesTitle": "Offices and churches",
+    "office1": "At the assembly of turns 3, 8, 13 and 18 the Veche elects a Voevoda, then a Posadnik. Each faction makes a sealed offer of coins; the highest offer wins and pays it. Taking an office earns 2 VP. No faction holds both.",
+    "office2": "Voevoda — commands in war: only the Voevoda calls campaigns, and it adds +5 strength to every battle it fights in",
+    "office3": "Posadnik — governs in peace: only the Posadnik calls fortresses; when an event vote splits three ways, its choice carries; it breaks tied elections",
+    "office4": "Churches and monasteries are stone: fire and riots spare them. Each one adds 1 to your offer in every election, without costing coins"
   },
   "factionScreen": {
     "continue": "Begin",
@@ -525,7 +530,8 @@
     "playAgain": "Play again",
     "backToMenu": "Main menu",
     "glory": "+{{count}} Glory",
-    "merchantBuildings": "{{secular}} secular, {{religious}} religious: {{raw}} VP × {{rate}} = {{vp}} VP"
+    "merchantBuildings": "{{secular}} secular, {{religious}} religious: {{raw}} VP × {{rate}} = {{vp}} VP",
+    "prestige": "+{{count}} prestige"
   },
   "auction": {
     "title": "Fur Auction",
@@ -620,5 +626,49 @@
   "siege": {
     "pskovInReach": "Pskov itself is within reach.",
     "capitalWarning": "⚠ The Order holds a region next to Pskov: the capital itself can be besieged."
+  },
+  "offices": {
+    "name": {
+      "voevoda": "Voevoda",
+      "posadnik": "Posadnik"
+    },
+    "powers": {
+      "voevoda": "Voevoda — commands in war: alone calls campaigns, and adds +5 strength to every battle it fights in.",
+      "posadnik": "Posadnik — governs in peace: alone calls fortresses, decides an event vote split three ways, and breaks tied elections."
+    },
+    "electionsTitle": "Elections",
+    "electing": {
+      "voevoda": "Electing the Voevoda",
+      "posadnik": "Electing the Posadnik"
+    },
+    "electionRules": "Offers are sealed. Each church or monastery adds 1 to its owner's offer for free. The highest offer wins, pays what it offered, and gains {{prestige}} VP of prestige. No faction holds both offices.",
+    "tieRulePosadnik": "Ties: the outgoing Posadnik ({{faction}}) decides.",
+    "tieRuleLots": "Ties: lots are drawn (there is no Posadnik yet).",
+    "cannotStand": "Holds the Voevoda's office and cannot stand.",
+    "churchInfluence": "Churches: +{{count}} to the offer",
+    "offerMade": "Offer made",
+    "offerWas": "Offer: {{offer}}",
+    "offerNothing": "Offer nothing",
+    "offerChurchesOnly": "Churches only",
+    "offer": "Offer {{amount}}○",
+    "offerCoins": "{{coins}}○",
+    "offerWithChurches": "{{coins}}○ + {{influence}}",
+    "offersWere": "Offers: {{offers}}",
+    "elected": "{{office}}: the {{faction}} (+{{prestige}} VP)",
+    "tieLots": "A tie, decided by lots.",
+    "tiePosadnik": "A tie, decided by the Posadnik.",
+    "tied": "{{factions}} are tied. The Posadnik ({{posadnik}}) decides.",
+    "giveTo": "Give it to the {{faction}}",
+    "posadnikDeciding": "The Posadnik is deciding…",
+    "nextElection": "Next elections: the assembly of turn {{turn}}.",
+    "youCallCampaigns": "You are the Voevoda: you call the campaigns.",
+    "voevodaCallsCampaigns": "Only the Voevoda — the {{faction}} — can call a campaign.",
+    "youCallFortresses": "You are the Posadnik: you call the fortresses.",
+    "posadnikCallsFortresses": "Only the Posadnik — the {{faction}} — can call a fortress.",
+    "voevodaLeads": "The Voevoda leads: +{{bonus}}",
+    "castingVote": "The vote is split three ways: the Posadnik ({{faction}}) decides.",
+    "vpPrestige": "Prestige: {{count}} VP",
+    "religiousBuildingInfo": "+2 VP, no income, +1 in elections, fireproof",
+    "actionElection": "The Veche is electing its leaders. Make your offer above."
   }
 }

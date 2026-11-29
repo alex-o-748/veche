@@ -137,7 +137,9 @@ export default {
         // Build compact game state summary
         const factions = ['Nobles', 'Merchants', 'Commoners'];
         const playerSummaries = gameState.players.map((p: any, i: number) => {
-          return `${factions[i]}: ${p.money}○ money, ${p.weapons} weapons, ${p.armor} armor, ${p.improvements} improvements`;
+          const office = gameState.offices?.voevoda === i ? ', Voevoda (commands in war)'
+            : gameState.offices?.posadnik === i ? ', Posadnik (governs in peace)' : '';
+          return `${factions[i]}: ${p.money}○ money, ${p.weapons} weapons, ${p.armor} armor, ${p.improvements} improvements${office}`;
         }).join('\n  ');
 
         const republicRegions = Object.entries(gameState.regions)

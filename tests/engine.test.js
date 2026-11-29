@@ -17,6 +17,10 @@ import {
   getRules,
   decideCampaignProposal,
   decideFortressProposal,
+  decideElectionTieWinner,
+  calculateTotalStrength,
+  getProposers,
+  ELECTION_TURNS,
 } from '../src/game/index.js';
 
 const attackCard = eventDeck.find((e) => e.id === 'order_attack_100');
@@ -153,8 +157,8 @@ test('AI factions propose a campaign and a fortress the veche would back', () =>
 
 test('Glory is never halved for Merchants', () => {
   const merchant = { faction: 'Merchants', improvements: 4, religiousBuildings: 2, bonusPoints: 1, glory: 5 };
-  // 6 building VP × 0.6 + 1 bonus + 5 Glory
-  assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState())), 6 * 0.6 + 1 + 5);
+  // 6 building VP × 0.65 + 1 bonus + 5 Glory
+  assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState())), 6 * 0.65 + 1 + 5);
   // Classic rules: × 0.5
   assert.equal(calculateVictoryPoints(merchant, getRules(createInitialGameState({ ruleset: 'classic' }))), 3 + 1 + 5);
 });
@@ -192,10 +196,10 @@ test('a failed defence of Pskov ends the game', () => {
   assert.equal(getGameResult(after).gameOver, true);
 });
 
-test('a burned church costs its owner 2 VP and no income', () => {
+test('classic rules: a burned church costs its owner 2 VP and no income', () => {
   setRandomSource(() => 0); // the fire picks the first building
   try {
-    let state = createInitialGameState();
+    let state = createInitialGameState({ ruleset: 'classic' });
     state = {
       ...state,
       players: state.players.map((p) => (p.faction === 'Commoners' ? { ...p, improvements: 2, religiousBuildings: 1 } : p)),
@@ -210,7 +214,7 @@ test('a burned church costs its owner 2 VP and no income', () => {
     const commoners = after.players.find((p) => p.faction === 'Commoners');
     assert.equal(commoners.improvements, 1);
     assert.equal(commoners.religiousBuildings, 0);
-    assert.equal(calculateVictoryPoints(commoners), 1);
+    assert.equal(calculateVictoryPoints(commoners, getRules(after)), 1);
     assert.equal(after.regions.pskov.buildings.commoner_church, 0);
     assert.deepEqual(after.lastOutcome, { key: 'battle.cityFireDestroysBuilding', params: { building: 'commoner_church' } });
     // The previous state is untouched
@@ -279,4 +283,133 @@ test('seeded games replay identically', () => {
     }
   };
   assert.equal(play(), play());
+});
+
+// ---- Offices: the Voevoda and the Posadnik ----
+
+// The Veche of an election turn, with money in hand
+const electionVeche = (money = [5, 5, 5], overrides = {}) => {
+  let state = { ...giveMoney(createInitialGameState(), money), turn: ELECTION_TURNS[0], phase: 'events', ...overrides };
+  state = nextPhase(state); // → veche: the election opens
+  return state;
+};
+const bid = (state, p, amount) => applyAction(state, { type: ActionTypes.BID_ELECTION, bid: amount }, p);
+
+test('an election turn opens the Veche with the Voevoda election; proposals wait', () => {
+  const state = electionVeche();
+  assert.equal(state.election.office, 'voevoda');
+  assert.deepEqual(state.election.eligible, [0, 1, 2]);
+  assert.ok(applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov' }).error);
+  assert.ok(applyAction(state, { type: ActionTypes.NEXT_PHASE }).error);
+  // Other turns have no election, and classic rules none at all
+  assert.equal(nextPhase({ ...createInitialGameState(), turn: 4, phase: 'events' }).election, null);
+  assert.equal(nextPhase({ ...createInitialGameState({ ruleset: 'classic' }), turn: 3, phase: 'events' }).election, null);
+});
+
+test('the highest offer wins and only the winner pays; churches add to an offer', () => {
+  let state = electionVeche([5, 5, 5]);
+  state = { ...state, players: state.players.map((p, i) => (i === 2 ? { ...p, improvements: 2, religiousBuildings: 2 } : p)) };
+  state = bid(state, 0, 3).newState;
+  state = bid(state, 1, 1).newState;
+  state = bid(state, 2, 2).newState; // 2 coins + 2 churches = 4
+  assert.equal(state.offices.voevoda, 2);
+  assert.deepEqual(state.players.map((p) => p.money), [5, 5, 3]);
+  assert.equal(state.players[2].prestige, 2);
+  assert.deepEqual(state.electionResults[0].offers, [3, 1, 4]);
+  // Then the Posadnik, without the new Voevoda
+  assert.equal(state.election.office, 'posadnik');
+  assert.deepEqual(state.election.eligible, [0, 1]);
+  assert.ok(bid(state, 2, 1).error);
+  state = bid(state, 0, 0).newState;
+  state = bid(state, 1, 2).newState;
+  assert.deepEqual(state.offices, { voevoda: 2, posadnik: 1 });
+  assert.equal(state.election, null);
+  assert.equal(calculateVictoryPoints(state.players[1], getRules(state)), 2);
+});
+
+test('offers must be whole coins the faction has', () => {
+  const state = electionVeche([2, 2, 2]);
+  assert.ok(bid(state, 0, 3).error);
+  assert.ok(bid(state, 0, 1.5).error);
+  assert.ok(bid(state, 0, -1).error);
+  assert.equal(bid(state, 0, 2).error, undefined);
+});
+
+test('the outgoing Posadnik breaks a tie; at the first election lots are drawn', () => {
+  // A sitting Posadnik (Merchants) decides
+  let state = electionVeche([3, 3, 3], { offices: { voevoda: 0, posadnik: 1 } });
+  state = bid(state, 0, 2).newState;
+  state = bid(state, 1, 0).newState;
+  state = bid(state, 2, 2).newState;
+  assert.deepEqual(state.election.tied, [0, 2]);
+  assert.ok(applyAction(state, { type: ActionTypes.DECIDE_ELECTION_TIE, winner: 2 }, 0).error); // not the Posadnik
+  assert.ok(applyAction(state, { type: ActionTypes.DECIDE_ELECTION_TIE, winner: 1 }, 1).error); // not tied
+  state = applyAction(state, { type: ActionTypes.DECIDE_ELECTION_TIE, winner: 2 }, 1).newState;
+  assert.equal(state.offices.voevoda, 2);
+  assert.equal(state.electionResults[0].decidedBy, 'posadnik');
+
+  // No Posadnik yet: lots
+  let first = electionVeche([3, 3, 3]);
+  for (let p = 0; p < 3; p++) first = bid(first, p, 1).newState;
+  assert.equal(first.electionResults[0].decidedBy, 'lots');
+  assert.ok([0, 1, 2].includes(first.offices.voevoda));
+});
+
+test('an AI Posadnik breaks a tie for itself, else for the faction furthest behind', () => {
+  const state = electionVeche([3, 3, 3], { offices: { voevoda: null, posadnik: 1 } });
+  assert.equal(decideElectionTieWinner({ ...state, election: { ...state.election, tied: [1, 2] } }), 1);
+  const behind = { ...state, players: state.players.map((p, i) => (i === 0 ? { ...p, glory: 4 } : p)) };
+  assert.equal(decideElectionTieWinner({ ...behind, election: { ...behind.election, tied: [0, 2] } }), 2);
+});
+
+test('only the Voevoda calls campaigns and only the Posadnik fortresses, once elected', () => {
+  const base = { ...giveMoney(createInitialGameState(), [6, 6, 6]), phase: 'veche' };
+  // Before the first election anyone may
+  assert.deepEqual(getProposers(base, 'attack'), [0, 1, 2]);
+  assert.equal(applyAction(base, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).error, undefined);
+
+  const held = { ...base, offices: { voevoda: 0, posadnik: 2 } };
+  assert.ok(applyAction(held, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }, 1).error);
+  assert.equal(applyAction(held, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }, 0).error, undefined);
+  assert.ok(applyAction(held, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov', proposer: 0 }).error);
+  assert.equal(applyAction(held, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov', proposer: 2 }).error, undefined);
+  // The AI asks only the office holder
+  assert.equal(decideFortressProposal(held, getProposers(held, 'fortress')).proposer, 2);
+});
+
+test('the Voevoda adds 5 strength to a battle it fights in', () => {
+  const state = createInitialGameState();
+  const offices = { voevoda: 1, posadnik: null };
+  const without = calculateTotalStrength(state.players, [0, 1], state.activeEffects);
+  assert.equal(calculateTotalStrength(state.players, [0, 1], state.activeEffects, offices), without + 5);
+  assert.equal(calculateTotalStrength(state.players, [0, 2], state.activeEffects, offices), calculateTotalStrength(state.players, [0, 2], state.activeEffects));
+});
+
+test('a split vote goes the Posadnik\'s way', () => {
+  const card = drawEventCard(eventDeck.find((e) => e.id === 'merchants_robbed'));
+  const votes = ['rob_foreign', 'demand_compensation', 'trade_risk'];
+  // No Posadnik: the card's default (trade is risk)
+  assert.equal(resolveEvent(card, createInitialGameState(), votes).lastOutcome.key, 'battle.tradeDisrupted');
+  // The Merchants hold the office: their choice (demand compensation) carries
+  const merchantsPosadnik = { ...giveMoney(createInitialGameState(), [2, 2, 2]), offices: { voevoda: null, posadnik: 1 } };
+  const after = resolveEvent(card, merchantsPosadnik, votes);
+  assert.ok(['battle.compensationFailed', 'battle.compensationReceived'].includes(after.lastOutcome.key));
+});
+
+test('stone churches: fire spares them under the standard rules', () => {
+  let state = createInitialGameState();
+  state = {
+    ...state,
+    players: state.players.map((p) => (p.faction === 'Commoners' ? { ...p, improvements: 1, religiousBuildings: 1 } : p)),
+    regions: { ...state.regions, pskov: { ...state.regions.pskov, buildings: { ...state.regions.pskov.buildings, commoner_church: 1 } } },
+  };
+  const after = resolveEvent(eventDeck.find((e) => e.id === 'city_fire'), state, [null, null, null]);
+  assert.equal(after.regions.pskov.buildings.commoner_church, 1);
+  assert.equal(after.lastOutcome.key, 'battle.cityFireNoBuildings');
+});
+
+test('old classic saves stay classic: no offices, no stone churches', () => {
+  const old = { ...createInitialGameState({ ruleset: 'classic' }), rules: { glory: false, siege: false, merchantVpMultiplier: 0.5 } };
+  assert.equal(getRules(old).offices, false);
+  assert.equal(getRules(old).stoneChurches, false);
 });

@@ -1,7 +1,7 @@
 // AI Player decision engine
 // Simple heuristic-based AI for filling empty player slots
 
-import { EXPEDITION_COST, EXPEDITION_MAX_PER_GAME, getRules } from './state.js';
+import { EXPEDITION_COST, EXPEDITION_MAX_PER_GAME, PRESTIGE_PER_TERM, getRules } from './state.js';
 import {
   getValidRepublicAttackTargets,
   getRegionsForFortress,
@@ -10,7 +10,8 @@ import {
   PSKOV_NEIGHBOURS,
 } from './regions.js';
 import { calculateTotalStrength } from './combat.js';
-import { randomInt } from './random.js';
+import { random, randomInt } from './random.js';
+import { calculateVictoryPoints } from './actions.js';
 
 // Defense costs 1 per defender. Reserve enough to cover our share.
 const DEFENSE_RESERVE = 1;
@@ -99,7 +100,10 @@ const findBestBuilding = (state, playerIndex) => {
       if (regionName === 'pskov') {
         const secular = region.buildings.merchant_mansion < 7 ? 'merchant_mansion' : null;
         const religious = region.buildings.merchant_church < 7 ? 'merchant_church' : null;
-        const pick = preferReligious ? (religious || secular) : (secular || religious);
+        // With offices, churches win elections: put up a church after each mansion,
+        // as the other factions do (one of each per region)
+        const keepPace = getRules(state).offices && region.buildings.merchant_church < region.buildings.merchant_mansion;
+        const pick = preferReligious || keepPace ? (religious || secular) : (secular || religious);
         if (pick) return { regionName, buildingType: pick };
       }
     }
@@ -321,7 +325,8 @@ export const decideAttackVote = (state, playerIndex) => {
   const totalStrength = calculateTotalStrength(
     state.players,
     [0, 1, 2],
-    state.activeEffects
+    state.activeEffects,
+    state.offices
   );
 
   // Only attack if we're reasonably strong (total > 100)
@@ -338,4 +343,31 @@ export const decideFortressVote = (state, playerIndex) => {
 
   // Fund fortress if we can afford it - fortresses are always useful
   return player.money >= costPerParticipant;
+};
+
+/**
+ * What an AI faction offers in an election: about what the office is worth to it
+ * (its prestige, plus its use: the Voevoda matters most to the Nobles, who fight most),
+ * never touching its defence reserve. Returns a whole number of coins.
+ */
+export const decideElectionBid = (state, playerIndex) => {
+  const player = state.players[playerIndex];
+  const available = Math.floor(player.money) - DEFENSE_RESERVE;
+  if (available < 1) return 0;
+  const use = state.election?.office === 'voevoda' && player.faction === 'Nobles' ? 2 : 1;
+  const worth = Math.round((PRESTIGE_PER_TERM + use) * (0.7 + 0.6 * random()));
+  return Math.max(0, Math.min(available, worth));
+};
+
+/**
+ * The Posadnik breaking a tied election: itself if it is among the tied,
+ * otherwise the tied faction with the fewest victory points.
+ */
+export const decideElectionTieWinner = (state) => {
+  const { tied, presiding } = state.election;
+  if (tied.includes(presiding)) return presiding;
+  const rules = getRules(state);
+  return tied.reduce((best, p) =>
+    calculateVictoryPoints(state.players[p], rules) < calculateVictoryPoints(state.players[best], rules) ? p : best
+  );
 };

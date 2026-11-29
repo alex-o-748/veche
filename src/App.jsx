@@ -14,6 +14,7 @@ import { loadSave, restoreSave } from './store/save';
 
 // Import UI components
 import { MainMenu, Lobby, FactionScreen, GameMap, DiscussionPanel, HowToPlay } from './components';
+import { ElectionPanel } from './components/ElectionPanel';
 
 // Import discussion service
 import { requestDiscussion } from './services/discussion';
@@ -26,8 +27,17 @@ import {
   ATTACK_COST_PER_PLAYER,
   DEFENSE_COST_PER_PLAYER,
   GLORY_PER_COIN,
+  VOEVODA_STRENGTH_BONUS,
   getRules,
   getMerchantVpMultiplier,
+
+  // Offices: the Voevoda and the Posadnik
+  getOffices,
+  getOfficeOf,
+  getProposers,
+  getCastingVote,
+  getVoevodaBonus,
+  getNextElectionTurn,
 
   // Actions
   ActionTypes,
@@ -68,6 +78,8 @@ import {
   decideFortressVote,
   decideCampaignProposal,
   decideFortressProposal,
+  decideElectionBid,
+  decideElectionTieWinner,
 } from './game';
 
 const PskovGame = ({ onMenu }) => {
@@ -330,16 +342,45 @@ const PskovGame = ({ onMenu }) => {
       }
     }
 
-    // --- Veche phase: AI factions put a campaign, then a fortress, to the assembly ---
-    // (one of each per assembly; a human who proposes first takes the floor)
     const aiSeats = aiPlayers.map((isAi, i) => (isAi ? i : -1)).filter((i) => i >= 0);
-    if (gameState.phase === 'veche' && aiSeats.length > 0 && !gameState.attackPlanning && !gameState.fortressPlanning) {
-      const held = gameState.vecheHeld || {};
-      const propose = (decide, type) => {
+
+    // --- Veche phase: elections. AI factions make their sealed offers one after another;
+    // an AI Posadnik breaks a tie ---
+    const election = gameState.phase === 'veche' ? gameState.election : null;
+    if (election) {
+      const act = (seat, action) => {
         const timer = setTimeout(() => {
           setGameState(prev => {
-            if (!prev || prev.phase !== 'veche' || prev.attackPlanning || prev.fortressPlanning) return prev;
-            const proposal = decide(prev, aiSeats);
+            if (!prev?.election) return prev;
+            const { newState, error } = applyAction(prev, action(prev), seat);
+            return error ? prev : newState;
+          });
+        }, 900);
+        return () => clearTimeout(timer);
+      };
+      if (election.tied) {
+        if (aiPlayers[election.presiding]) {
+          return act(election.presiding, (prev) => ({ type: ActionTypes.DECIDE_ELECTION_TIE, winner: decideElectionTieWinner(prev) }));
+        }
+      } else {
+        const nextAi = election.eligible.find((i) => aiPlayers[i] && election.bids[i] === null);
+        if (nextAi !== undefined) {
+          return act(nextAi, (prev) => ({ type: ActionTypes.BID_ELECTION, bid: decideElectionBid(prev, nextAi) }));
+        }
+      }
+    }
+
+    // --- Veche phase: AI factions put a campaign, then a fortress, to the assembly ---
+    // (one of each per assembly; once elected, only the Voevoda calls campaigns and only
+    // the Posadnik fortresses; a human who proposes first takes the floor)
+    if (gameState.phase === 'veche' && aiSeats.length > 0 && !election && !gameState.attackPlanning && !gameState.fortressPlanning) {
+      const held = gameState.vecheHeld || {};
+      const speakers = (state, kind) => aiSeats.filter((p) => getProposers(state, kind).includes(p));
+      const propose = (decide, type, kind) => {
+        const timer = setTimeout(() => {
+          setGameState(prev => {
+            if (!prev || prev.phase !== 'veche' || prev.election || prev.attackPlanning || prev.fortressPlanning) return prev;
+            const proposal = decide(prev, speakers(prev, kind));
             if (!proposal) return prev;
             const { newState, error } = applyAction(prev, { type, targetRegion: proposal.targetRegion, proposer: proposal.proposer });
             return error ? prev : newState;
@@ -347,11 +388,11 @@ const PskovGame = ({ onMenu }) => {
         }, 1100);
         return () => clearTimeout(timer);
       };
-      if (!held.attack && decideCampaignProposal(gameState, aiSeats)) {
-        return propose(decideCampaignProposal, ActionTypes.INITIATE_ATTACK);
+      if (!held.attack && decideCampaignProposal(gameState, speakers(gameState, 'attack'))) {
+        return propose(decideCampaignProposal, ActionTypes.INITIATE_ATTACK, 'attack');
       }
-      if (!held.fortress && decideFortressProposal(gameState, aiSeats)) {
-        return propose(decideFortressProposal, ActionTypes.INITIATE_FORTRESS);
+      if (!held.fortress && decideFortressProposal(gameState, speakers(gameState, 'fortress'))) {
+        return propose(decideFortressProposal, ActionTypes.INITIATE_FORTRESS, 'fortress');
       }
     }
 
@@ -423,6 +464,7 @@ const PskovGame = ({ onMenu }) => {
     gameState?.fortressPlanning,
     gameState?.fortressVotes,
     gameState?.vecheHeld,
+    gameState?.election,
     gameState?.gameOver,
     gameState?.turn,
     aiPlayers,
@@ -536,7 +578,7 @@ const PskovGame = ({ onMenu }) => {
   };
 
   const calculateTotalPskovStrength = (participants) => {
-    return calculateTotalStrengthPure(gameState.players, participants, gameState.activeEffects);
+    return calculateTotalStrengthPure(gameState.players, participants, gameState.activeEffects, gameState.offices);
   };
 
   const getVictoryChance = (strengthDiff) => getVictoryChancePure(strengthDiff);
@@ -568,17 +610,33 @@ const PskovGame = ({ onMenu }) => {
   };
 
   // ---- Veche: campaigns and fortresses ----
-  // Who is speaking when you propose: your faction in solo play (online, the server knows);
-  // on a shared hot-seat screen it is not known
-  const localProposer = () => (aiPlayers.some(Boolean) ? aiPlayers.findIndex((isAi) => !isAi) : null);
+  // Who is speaking when you propose: your faction in solo play (online, the server knows).
+  // On a shared hot-seat screen it is the office holder once there is one, else not known.
+  const localProposer = (kind) => {
+    if (aiPlayers.some(Boolean)) return aiPlayers.findIndex((isAi) => !isAi);
+    const allowed = getProposers(gameState, kind);
+    return allowed.length === 1 ? allowed[0] : null;
+  };
+  const isSoloGame = aiPlayers.some(Boolean);
+  // Whether this screen may put a campaign ('attack') or fortress to the Veche
+  const canPropose = (kind) => {
+    const allowed = getProposers(gameState, kind);
+    if (allowed.length === 3) return true;
+    if (mode === 'online') return allowed.includes(playerId);
+    return isSoloGame ? allowed.includes(aiPlayers.findIndex((isAi) => !isAi)) : true;
+  };
   const initiateAttack = (targetRegion) =>
-    dispatch({ type: ActionTypes.INITIATE_ATTACK, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer() }) });
+    dispatch({ type: ActionTypes.INITIATE_ATTACK, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer('attack') }) });
   const voteOnAttack = (index, vote) => dispatch({ type: ActionTypes.VOTE_ATTACK, vote }, index);
   const executeAttack = () => dispatch({ type: ActionTypes.EXECUTE_ATTACK });
   const cancelAttack = () => dispatch({ type: ActionTypes.CANCEL_ATTACK });
 
   const initiateFortressBuild = (targetRegion) =>
-    dispatch({ type: ActionTypes.INITIATE_FORTRESS, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer() }) });
+    dispatch({ type: ActionTypes.INITIATE_FORTRESS, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer('fortress') }) });
+
+  // ---- Veche: elections ----
+  const bidInElection = (index, bid) => dispatch({ type: ActionTypes.BID_ELECTION, bid }, index);
+  const decideElectionTie = (winner) => dispatch({ type: ActionTypes.DECIDE_ELECTION_TIE, winner }, gameState.election?.presiding);
   const voteOnFortress = (index, vote) => dispatch({ type: ActionTypes.VOTE_FORTRESS, vote }, index);
   const executeFortressBuild = () => dispatch({ type: ActionTypes.EXECUTE_FORTRESS });
   const cancelFortress = () => dispatch({ type: ActionTypes.CANCEL_FORTRESS });
@@ -605,7 +663,15 @@ const PskovGame = ({ onMenu }) => {
     dispatch({ type: ActionTypes.VOTE_EVENT, vote }, playerIndex);
   };
 
-  const getVotingResult = () => getVotingResultPure(gameState.eventVotes, gameState.currentEvent?.defaultOption);
+  // A split vote goes the Posadnik's way (standard rules), else to the card's default
+  const getVotingResult = () =>
+    getVotingResultPure(gameState.eventVotes, getCastingVote(gameState, gameState.eventVotes) || gameState.currentEvent?.defaultOption);
+  // The vote is split three ways and the Posadnik's choice decides it
+  const castingVoteDecides = () => {
+    const votes = gameState.eventVotes;
+    if (votes.some((v) => v === null) || new Set(votes).size < 3) return false;
+    return Boolean(getCastingVote(gameState, votes));
+  };
   const getParticipationResult = () => getParticipationResultPure(gameState.eventVotes);
   const getAuctionResult = () => getAuctionResultPure(gameState.eventVotes);
 
@@ -666,7 +732,7 @@ const PskovGame = ({ onMenu }) => {
   const isSolo = mode === 'local' && aiPlayers.some(Boolean);
   // The council discussion is written by the AI factions, so it only appears when there are some
   const hasAiCouncil = isSolo;
-  const isPlanningVote = gameState.attackPlanning === 'planning' || gameState.fortressPlanning === 'planning';
+  const isPlanningVote = gameState.attackPlanning === 'planning' || gameState.fortressPlanning === 'planning' || Boolean(gameState.election);
 
   // Hot-seat construction: everyone has ended their turn and play waits for "Continue"
   const hotseatConstructionDone =
@@ -724,6 +790,7 @@ const PskovGame = ({ onMenu }) => {
     }
 
     if (gameState.phase === 'veche') {
+      if (gameState.election) return { hint: t('offices.actionElection'), label: t('veche.endAssembly') };
       return isPlanningVote
         ? { hint: t('action.finishVote'), label: t('veche.endAssembly') }
         : { hint: t('action.veche'), label: t('veche.endAssembly'), onClick: nextPhase };
@@ -736,6 +803,9 @@ const PskovGame = ({ onMenu }) => {
   const strengthOf = (indices) => calculateTotalPskovStrength(indices);
   const chanceFor = (ours, theirs) => getVictoryChance(ours - theirs);
   const votersFor = (votes) => votes.map((v, i) => (v === true ? i : -1)).filter((i) => i >= 0);
+  // "The Voevoda leads: +5" when the Voevoda is among those fighting
+  const voevodaNote = (fighters) =>
+    getVoevodaBonus(gameState.offices, fighters) > 0 ? t('offices.voevodaLeads', { bonus: VOEVODA_STRENGTH_BONUS }) : null;
 
   // The report for the battle just fought, if this screen's result came from one
   const battleOutcome = (br) => {
@@ -987,6 +1057,11 @@ const PskovGame = ({ onMenu }) => {
                       {isYou && <span className="tag-chip bg-accent text-white">{t('player.you')}</span>}
                       {isAi && <span className="tag-chip bg-parchment-200 text-ink-light">{t('player.ai')}</span>}
                       {isTakingTurn && <span className="tag-chip bg-parchment-600 text-white">{t('player.turn')}</span>}
+                      {getOfficeOf(gameState, index) && (
+                        <span className="tag-chip bg-accent/15 text-accent border border-accent/40" title={t(`offices.powers.${getOfficeOf(gameState, index)}`)}>
+                          {t(`offices.name.${getOfficeOf(gameState, index)}`)}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-0.5 flex items-center justify-center sm:justify-start gap-x-2 sm:gap-x-3 gap-y-0.5 flex-wrap text-xs text-ink-light lining-nums tabular-nums">
                       <span title={t('game.money')} className="relative">
@@ -1015,6 +1090,7 @@ const PskovGame = ({ onMenu }) => {
                       t('glory.vpBuildings', { count: Math.round(calculateBuildingVictoryPoints(player, rules) * 10) / 10 }),
                       player.bonusPoints > 0 && t('glory.vpBonus', { count: Math.round(player.bonusPoints * 10) / 10 }),
                       rules.glory && t('glory.vpGlory', { count: player.glory || 0 }),
+                      player.prestige > 0 && t('offices.vpPrestige', { count: player.prestige }),
                     ].filter(Boolean).join('\n')}
                   >
                     <div className="relative text-sm sm:text-lg font-bold text-ink leading-none lining-nums tabular-nums">
@@ -1139,7 +1215,7 @@ const PskovGame = ({ onMenu }) => {
                           : building.built ? t('game.alreadyBuilt') : t('game.notBuilt')
                         }
                         {' '}&middot; {coinify(t('game.cost', { cost: building.cost }))}
-                        {' '}&middot; {building.isReligious ? t('game.religiousBuildingInfo') : t('game.secularBuildingInfo')}
+                        {' '}&middot; {building.isReligious ? t(rules.offices ? 'offices.religiousBuildingInfo' : 'game.religiousBuildingInfo') : t('game.secularBuildingInfo')}
                       </div>
                     </div>
                   </button>
@@ -1422,6 +1498,11 @@ const PskovGame = ({ onMenu }) => {
 
                         return (
                           <div className="mb-3">
+                            {castingVoteDecides() && (
+                              <p className="text-xs text-ink-muted mb-1">
+                                {t('offices.castingVote', { faction: t(`factions.${gameState.players[getOffices(gameState).posadnik].faction}`) })}
+                              </p>
+                            )}
                             <p className="text-sm text-ink-light mb-2">{coinify(resultText)}</p>
                           </div>
                         );
@@ -1711,7 +1792,7 @@ const PskovGame = ({ onMenu }) => {
                           ours={ours}
                           theirs={orderStrength}
                           chance={chanceFor(ours, orderStrength)}
-                          note={t('battle.fortressNote')}
+                          note={[t('battle.fortressNote'), voevodaNote(votersFor(gameState.eventVotes))].filter(Boolean).join(' · ')}
                         />
                       </div>
                     );
@@ -1771,6 +1852,21 @@ const PskovGame = ({ onMenu }) => {
           <h3 className="heading-serif text-lg mb-2">{t('game.cityAssembly')}</h3>
           <p className="text-sm text-ink-muted mb-4">{t('game.cityAssemblyDesc')}</p>
 
+          {/* Elections (standard rules): a Voevoda, then a Posadnik */}
+          {rules.offices && (
+            <ElectionPanel
+              gameState={gameState}
+              canControl={(index) => (mode === 'online' ? index === playerId : !aiPlayers[index])}
+              onBid={bidInElection}
+              onDecideTie={decideElectionTie}
+              renderVoteHeader={renderVoteHeader}
+              voteColumnClass={voteColumnClass}
+            />
+          )}
+          {rules.offices && !gameState.election && !(gameState.electionResults || []).length && getNextElectionTurn(gameState.turn + 1) && (
+            <p className="text-xs text-ink-muted mb-4">{t('offices.nextElection', { turn: getNextElectionTurn(gameState.turn + 1) })}</p>
+          )}
+
           {/* Attack Planning */}
           <div className="mb-5">
             <h4 className="font-display text-base font-medium text-ink-light tracking-wide mb-2">{t('game.militaryCampaigns')}</h4>
@@ -1788,7 +1884,7 @@ const PskovGame = ({ onMenu }) => {
                     <button
                       key={regionName}
                       onClick={() => initiateAttack(regionName)}
-                      disabled={gameState.attackPlanning !== null || gameState.vecheHeld?.attack || !isAdjacent}
+                      disabled={gameState.attackPlanning !== null || gameState.vecheHeld?.attack || !isAdjacent || Boolean(gameState.election) || !canPropose('attack')}
                       className={`btn-danger px-4 py-2 text-sm ${!isAdjacent ? 'opacity-50' : ''}`}
                     >
                       <div className="font-medium">{t('veche.attack', regionArgs(regionName))}</div>
@@ -1807,6 +1903,13 @@ const PskovGame = ({ onMenu }) => {
             )}
             {gameState.vecheHeld?.attack && gameState.attackPlanning === null && (
               <p className="text-xs text-ink-muted">{t('veche.campaignHeld')}</p>
+            )}
+            {rules.offices && getOffices(gameState).voevoda !== null && !gameState.vecheHeld?.attack && (
+              <p className="text-xs text-ink-muted">
+                {t(canPropose('attack') && (mode === 'online' || isSoloGame) ? 'offices.youCallCampaigns' : 'offices.voevodaCallsCampaigns', {
+                  faction: t(`factions.${gameState.players[getOffices(gameState).voevoda].faction}`),
+                })}
+              </p>
             )}
           </div>
 
@@ -1827,6 +1930,10 @@ const PskovGame = ({ onMenu }) => {
                 const target = gameState.regions[gameState.attackTarget];
                 const orderStrength = getOrderDefenseStrength(gameState, gameState.attackTarget);
                 const ours = strengthOf(votersFor(gameState.attackVotes));
+                const notes = [
+                  target?.fortress && t('battle.orderFortressNote'),
+                  voevodaNote(votersFor(gameState.attackVotes)),
+                ].filter(Boolean);
                 return (
                   <div className="mb-3">
                     <BattleReport
@@ -1834,7 +1941,7 @@ const PskovGame = ({ onMenu }) => {
                       ours={ours}
                       theirs={orderStrength}
                       chance={chanceFor(ours, orderStrength)}
-                      note={target?.fortress ? t('battle.orderFortressNote') : undefined}
+                      note={notes.length ? notes.join(' · ') : undefined}
                     />
                   </div>
                 );
@@ -1964,7 +2071,7 @@ const PskovGame = ({ onMenu }) => {
                   <button
                     key={regionName}
                     onClick={() => initiateFortressBuild(regionName)}
-                    disabled={gameState.fortressPlanning !== null || gameState.vecheHeld?.fortress}
+                    disabled={gameState.fortressPlanning !== null || gameState.vecheHeld?.fortress || Boolean(gameState.election) || !canPropose('fortress')}
                     className="btn-accent px-4 py-2 text-sm"
                   >
                     <div className="font-medium">{t('veche.buildFortress')}</div>
@@ -1978,6 +2085,13 @@ const PskovGame = ({ onMenu }) => {
             )}
             {gameState.vecheHeld?.fortress && gameState.fortressPlanning === null && (
               <p className="text-xs text-ink-muted mt-2">{t('veche.fortressHeld')}</p>
+            )}
+            {rules.offices && getOffices(gameState).posadnik !== null && !gameState.vecheHeld?.fortress && (
+              <p className="text-xs text-ink-muted mt-2">
+                {t(canPropose('fortress') && (mode === 'online' || isSoloGame) ? 'offices.youCallFortresses' : 'offices.posadnikCallsFortresses', {
+                  faction: t(`factions.${gameState.players[getOffices(gameState).posadnik].faction}`),
+                })}
+              </p>
             )}
 
             {/* Fortress Planning Interface */}
@@ -2176,6 +2290,7 @@ const PskovGame = ({ onMenu }) => {
                       )}
                       {player.breakdown.bonus > 0 && <span>{t('end.bonus', { count: Math.round(player.breakdown.bonus * 10) / 10 })}</span>}
                       {player.breakdown.glory > 0 && <span className="text-accent font-medium">{t('end.glory', { count: player.breakdown.glory })}</span>}
+                      {player.breakdown.prestige > 0 && <span className="text-accent font-medium">{t('end.prestige', { count: player.breakdown.prestige })}</span>}
                     </div>
                   </div>
                   {/* Plinth */}
