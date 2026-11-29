@@ -21,7 +21,7 @@ const FACTION_COLORS = {
   },
 };
 
-const DiscussionPanel = () => {
+const DiscussionPanel = ({ className = '' }) => {
   const { t } = useTranslation();
   const messages = useGameStore((s) => s.discussionMessages);
   const loading = useGameStore((s) => s.discussionLoading);
@@ -36,10 +36,12 @@ const DiscussionPanel = () => {
   }, [messages.length]);
 
   const factions = ['Nobles', 'Merchants', 'Commoners'];
-  const hasAiPlayers = aiPlayers.some(Boolean);
+
+  // Nothing said yet and nobody thinking: take no room
+  if (messages.length === 0 && !loading) return null;
 
   return (
-    <div className="card-parchment overflow-hidden">
+    <div className={`card-parchment overflow-hidden ${className}`}>
       <div className="px-4 py-2.5 border-b border-parchment-400">
         <h3 className="heading-serif text-sm font-semibold">
           {t('discussion.title')}
@@ -50,14 +52,6 @@ const DiscussionPanel = () => {
         ref={scrollRef}
         className="p-3 space-y-2.5 max-h-80 overflow-y-auto discussion-scroll"
       >
-        {messages.length === 0 && !loading && (
-          <p className="text-xs text-ink-muted italic text-center py-3">
-            {hasAiPlayers
-              ? t('discussion.empty')
-              : t('discussion.noAiPlayers')}
-          </p>
-        )}
-
         {messages.map((msg, i) => {
           const colors = FACTION_COLORS[msg.faction] || FACTION_COLORS.Commoners;
           return (
