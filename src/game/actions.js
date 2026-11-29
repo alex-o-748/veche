@@ -19,10 +19,11 @@ import {
   getMerchantVpMultiplier,
   createInitialGameState,
   createInitialConstructionActions,
+  createVecheState,
   formatRegionName,
   getRules,
 } from './state.js';
-import { countRepublicRegions } from './regions.js';
+import { countRepublicRegions, getValidRepublicAttackTargets, getRegionsForFortress } from './regions.js';
 import { getIncomeModifier, updateEffects as updateEffectsHelper } from './effects.js';
 import { executeAttack as executeAttackCombat, awardGlory } from './combat.js';
 import { drawEvent, resolveEvent as resolveEventHelper } from './events.js';
@@ -135,6 +136,59 @@ export const validateAction = (state, action, playerId) => {
   }
 };
 
+// Veche rules that hold for every caller, trusted local calls included:
+// one campaign and one fortress per assembly, and once everyone has voted the
+// votes decide. Nobody can call off what the veche has funded, or launch it early.
+const validateVecheAction = (state, action) => {
+  const held = state.vecheHeld || {};
+  switch (action.type) {
+    case ActionTypes.INITIATE_ATTACK:
+      if (state.phase !== 'veche') return { error: 'Not in the Veche' };
+      if (state.attackPlanning) return { error: 'A campaign is already being planned' };
+      if (held.attack) return { error: 'This assembly has already debated a campaign' };
+      if (!getValidRepublicAttackTargets(state.regions).includes(action.targetRegion)) {
+        return { error: 'That region cannot be reached' };
+      }
+      return { valid: true };
+
+    case ActionTypes.EXECUTE_ATTACK:
+      if (state.attackPlanning !== 'planning') return { error: 'No campaign planned' };
+      if (state.attackVotes.some((v) => v === null)) return { error: 'Not everyone has voted' };
+      return { valid: true };
+
+    case ActionTypes.CANCEL_ATTACK:
+      // Only a campaign the vote failed to fund is called off
+      if (state.attackPlanning !== 'planning') return { error: 'No campaign planned' };
+      if (state.attackVotes.some((v) => v === null)) return { error: 'Not everyone has voted' };
+      if (getAttackFunding(state).funded) return { error: 'The veche has voted: the campaign goes ahead' };
+      return { valid: true };
+
+    case ActionTypes.INITIATE_FORTRESS:
+      if (state.phase !== 'veche') return { error: 'Not in the Veche' };
+      if (state.fortressPlanning) return { error: 'A fortress is already being planned' };
+      if (held.fortress) return { error: 'This assembly has already debated a fortress' };
+      if (!getRegionsForFortress(state.regions).includes(action.targetRegion)) {
+        return { error: 'A fortress cannot be built there' };
+      }
+      return { valid: true };
+
+    case ActionTypes.EXECUTE_FORTRESS:
+      if (state.fortressPlanning !== 'planning') return { error: 'No fortress planned' };
+      if (state.fortressVotes.some((v) => v === null)) return { error: 'Not everyone has voted' };
+      return { valid: true };
+
+    case ActionTypes.CANCEL_FORTRESS:
+      // Only a fortress the vote failed to fund is called off
+      if (state.fortressPlanning !== 'planning') return { error: 'No fortress planned' };
+      if (state.fortressVotes.some((v) => v === null)) return { error: 'Not everyone has voted' };
+      if (getFortressFunding(state).funded) return { error: 'The veche has voted: the fortress gets built' };
+      return { valid: true };
+
+    default:
+      return { valid: true };
+  }
+};
+
 // Apply an action to the game state.
 // playerId: who sent the action (validated when given); null for trusted local calls.
 export const applyAction = (state, action, playerId = null, randomValues = {}) => {
@@ -145,6 +199,9 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
       return { newState: state, error: validation.error };
     }
   }
+
+  const vecheCheck = validateVecheAction(state, action);
+  if (vecheCheck.error) return { newState: state, error: vecheCheck.error };
 
   const actor = constructionActor(state, playerId);
 
@@ -199,7 +256,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
 
     case ActionTypes.INITIATE_ATTACK:
       return {
-        newState: initiateAttack(state, action.targetRegion),
+        newState: initiateAttack(state, action.targetRegion, action.proposer ?? playerId),
         result: { type: 'attack_initiated' },
       };
 
@@ -221,7 +278,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
 
     case ActionTypes.INITIATE_FORTRESS:
       return {
-        newState: initiateFortress(state, action.targetRegion),
+        newState: initiateFortress(state, action.targetRegion, action.proposer ?? playerId),
         result: { type: 'fortress_initiated' },
       };
 
@@ -299,6 +356,18 @@ export const nextPhase = (state) => {
     newState.constructionActions = createInitialConstructionActions();
     newState.constructionReady = [false, false, false];
     newState.lastExpeditionResult = null;
+  }
+
+  // A new assembly opens with nothing debated yet
+  if (nextPhaseName === 'veche') {
+    Object.assign(newState, createVecheState(), {
+      attackPlanning: null,
+      attackTarget: null,
+      attackVotes: [null, null, null],
+      fortressPlanning: null,
+      fortressTarget: null,
+      fortressVotes: [null, null, null],
+    });
   }
 
   // Clear event state when leaving events phase
@@ -499,12 +568,14 @@ export const resolveCurrentEvent = (state, randomValues = {}) => {
   };
 };
 
-// Attack planning
-export const initiateAttack = (state, targetRegion) => ({
+// Attack planning. proposer: the faction that put the campaign to the veche (null if unknown)
+export const initiateAttack = (state, targetRegion, proposer = null) => ({
   ...state,
   attackPlanning: 'planning',
   attackTarget: targetRegion,
   attackVotes: [null, null, null],
+  attackProposer: proposer ?? null,
+  vecheHeld: { ...(state.vecheHeld || {}), attack: true },
 });
 
 export const voteOnAttack = (state, playerIndex, vote) => {
@@ -578,12 +649,14 @@ export const cancelAttack = (state) => ({
   attackVotes: [null, null, null],
 });
 
-// Fortress planning
-export const initiateFortress = (state, targetRegion) => ({
+// Fortress planning. proposer: the faction that put the fortress to the veche (null if unknown)
+export const initiateFortress = (state, targetRegion, proposer = null) => ({
   ...state,
   fortressPlanning: 'planning',
   fortressTarget: targetRegion,
   fortressVotes: [null, null, null],
+  fortressProposer: proposer ?? null,
+  vecheHeld: { ...(state.vecheHeld || {}), fortress: true },
 });
 
 export const voteOnFortress = (state, playerIndex, vote) => {

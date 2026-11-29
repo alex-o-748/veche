@@ -15,6 +15,8 @@ import {
   setRandomSource,
   createSeededRandom,
   getRules,
+  decideCampaignProposal,
+  decideFortressProposal,
 } from '../src/game/index.js';
 
 const attackCard = eventDeck.find((e) => e.id === 'order_attack_100');
@@ -79,6 +81,74 @@ test('a won campaign gives each attacker 2 Glory; a lost one none', () => {
   const lost = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, null, { battleRoll: 0.999 }).newState;
   assert.deepEqual(lost.players.map((p) => p.glory), [0, 0, 0]);
   assert.deepEqual(lost.players.map((p) => p.money), [3, 3, 5]);
+});
+
+test('once everyone has voted, a funded campaign cannot be called off', () => {
+  let state = { ...giveMoney(createInitialGameState(), [5, 5, 5]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill', proposer: 2 }).newState;
+  assert.equal(state.attackProposer, 2);
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: true }, 0).newState;
+  // Not everyone has voted yet: it can neither march nor be called off
+  assert.ok(applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }).error);
+  assert.ok(applyAction(state, { type: ActionTypes.CANCEL_ATTACK }).error);
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: true }, 1).newState;
+  // The proposer declines, but the campaign is the backers' now
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: false }, 2).newState;
+  assert.ok(applyAction(state, { type: ActionTypes.CANCEL_ATTACK }, 2).error);
+  assert.ok(applyAction(state, { type: ActionTypes.CANCEL_ATTACK }).error);
+  assert.equal(applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, 2, { battleRoll: 0 }).result.type, 'attack_executed');
+});
+
+test('a campaign nobody can pay for is called off', () => {
+  let state = { ...giveMoney(createInitialGameState(), [1, 1, 1]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).newState;
+  for (let p = 0; p < 3; p++) state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: p === 0 }, p).newState;
+  const { newState, error } = applyAction(state, { type: ActionTypes.CANCEL_ATTACK });
+  assert.equal(error, undefined);
+  assert.equal(newState.attackPlanning, null);
+});
+
+test('each assembly debates one campaign and one fortress; the next assembly starts fresh', () => {
+  let state = { ...giveMoney(createInitialGameState(), [9, 9, 9]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'ostrov' }).newState;
+  for (let p = 0; p < 3; p++) state = applyAction(state, { type: ActionTypes.VOTE_FORTRESS, vote: true }, p).newState;
+  state = applyAction(state, { type: ActionTypes.EXECUTE_FORTRESS }).newState;
+  assert.ok(applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: 'gdov' }).error);
+
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).newState;
+  for (let p = 0; p < 3; p++) state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: true }, p).newState;
+  state = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, null, { battleRoll: 0.999 }).newState;
+  assert.ok(applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).error);
+
+  // Through events into the next turn's Veche
+  state = nextPhase(state); // → resources
+  state = nextPhase(state); // → construction
+  state = nextPhase(state); // → events
+  state = nextPhase(state); // → veche
+  assert.equal(state.phase, 'veche');
+  assert.deepEqual(state.vecheHeld, { attack: false, fortress: false });
+  assert.equal(applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).error, undefined);
+});
+
+test('a campaign can only target a region the Republic can reach', () => {
+  const state = { ...orderHolds(createInitialGameState(), 'pechory'), phase: 'veche' };
+  assert.ok(applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).error);
+  assert.equal(applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'pechory' }).error, undefined);
+});
+
+test('AI factions propose a campaign and a fortress the veche would back', () => {
+  const state = { ...orderHolds(giveMoney(createInitialGameState(), [6, 6, 6]), 'izborsk'), phase: 'veche' };
+  // Only seats 1 and 2 are AI: one of them speaks
+  const campaign = decideCampaignProposal(state, [1, 2]);
+  assert.deepEqual(campaign, { proposer: 1, targetRegion: 'izborsk' });
+  const fortress = decideFortressProposal(state, [2]);
+  assert.equal(fortress.proposer, 2);
+  // Nobody can pay: nothing is proposed
+  const broke = giveMoney(state, [0, 0, 0]);
+  assert.equal(decideCampaignProposal(broke, [1, 2]), null);
+  assert.equal(decideFortressProposal(broke, [1, 2]), null);
+  // An assembly that has already debated a campaign hears no other
+  assert.equal(decideCampaignProposal({ ...state, vecheHeld: { attack: true } }, [1, 2]), null);
 });
 
 test('Glory is never halved for Merchants', () => {

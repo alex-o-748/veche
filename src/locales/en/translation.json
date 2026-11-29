@@ -293,7 +293,11 @@
     "fortressCancelled": "Fortress construction cancelled.",
     "buildFortressButton": "🏰 Build Fortress",
     "cancelFortress": "Cancel",
-    "endAssembly": "End Assembly"
+    "endAssembly": "End Assembly",
+    "proposedBy": "Proposed by the {{faction}}",
+    "callOff": "Call Off",
+    "campaignHeld": "This assembly has already debated a campaign. The next one meets next turn.",
+    "fortressHeld": "This assembly has already debated a fortress. The next one meets next turn."
   },
   "battle": {
     "gameOver": "💀 GAME OVER: Pskov has fallen to the Teutonic Order!",
@@ -480,7 +484,7 @@
     "phase1": "Income — collected automatically from your territories and secular buildings",
     "phase2": "Construction — build one secular building (2 coins, +1 VP, +income) or religious building (2 coins, +2 VP, no income), or buy equipment (1 coin)",
     "phase3": "Events — a random event card is drawn; vote on how to respond",
-    "phase4": "City Assembly (Veche) — vote to attack Order territories (2 coins per attacker) or build fortresses (6 coins split among contributors)",
+    "phase4": "City Assembly (Veche) — each assembly debates one campaign against an Order territory (2 coins per attacker) and one fortress (6 coins split among contributors). Any faction may propose; once all have voted, the vote is final",
     "actionsTitle": "What You Do",
     "action1": "Build secular buildings for income growth, or religious buildings for more victory points",
     "action2": "Vote on events — some cost money, some are free, all have consequences",

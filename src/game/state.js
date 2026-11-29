@@ -184,6 +184,15 @@ export const createInitialConstructionActions = () => [
   { improvement: false, equipment: false, expedition: false },
 ];
 
+// What an assembly has already debated, and who put each proposal to it
+// (a faction index, or null when it is not known: hot-seat play on one screen).
+// One campaign and one fortress per assembly; reset when a new Veche opens.
+export const createVecheState = () => ({
+  vecheHeld: { attack: false, fortress: false },
+  attackProposer: null,
+  fortressProposer: null,
+});
+
 // Create complete initial game state
 // options.ruleset: 'standard' (default) or 'classic'
 // options.simultaneousConstruction: every player builds at once (online games)
@@ -238,6 +247,9 @@ export const createInitialGameState = (options = {}) => ({
   fortressPlanning: null,
   fortressTarget: null,
   fortressVotes: [null, null, null],
+
+  // Each assembly debates at most one campaign and one fortress (see createVecheState)
+  ...createVecheState(),
 
   // Core game data
   regions: createInitialRegions(),

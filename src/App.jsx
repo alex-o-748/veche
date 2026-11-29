@@ -66,6 +66,8 @@ import {
   decideEventVote,
   decideAttackVote,
   decideFortressVote,
+  decideCampaignProposal,
+  decideFortressProposal,
 } from './game';
 
 const PskovGame = ({ onMenu }) => {
@@ -328,6 +330,56 @@ const PskovGame = ({ onMenu }) => {
       }
     }
 
+    // --- Veche phase: AI factions put a campaign, then a fortress, to the assembly ---
+    // (one of each per assembly; a human who proposes first takes the floor)
+    const aiSeats = aiPlayers.map((isAi, i) => (isAi ? i : -1)).filter((i) => i >= 0);
+    if (gameState.phase === 'veche' && aiSeats.length > 0 && !gameState.attackPlanning && !gameState.fortressPlanning) {
+      const held = gameState.vecheHeld || {};
+      const propose = (decide, type) => {
+        const timer = setTimeout(() => {
+          setGameState(prev => {
+            if (!prev || prev.phase !== 'veche' || prev.attackPlanning || prev.fortressPlanning) return prev;
+            const proposal = decide(prev, aiSeats);
+            if (!proposal) return prev;
+            const { newState, error } = applyAction(prev, { type, targetRegion: proposal.targetRegion, proposer: proposal.proposer });
+            return error ? prev : newState;
+          });
+        }, 1100);
+        return () => clearTimeout(timer);
+      };
+      if (!held.attack && decideCampaignProposal(gameState, aiSeats)) {
+        return propose(decideCampaignProposal, ActionTypes.INITIATE_ATTACK);
+      }
+      if (!held.fortress && decideFortressProposal(gameState, aiSeats)) {
+        return propose(decideFortressProposal, ActionTypes.INITIATE_FORTRESS);
+      }
+    }
+
+    // --- Veche phase: once everyone has voted, a campaign or fortress you are not
+    // paying for goes ahead without you (its backers decided it) ---
+    const humanBacks = (votes) => votes.some((v, i) => v === true && !aiPlayers[i]);
+    if (gameState.phase === 'veche' && aiSeats.length > 0) {
+      const decided = (votes) => votes.every((v) => v !== null);
+      const runWhenDecided = (type) => {
+        const timer = setTimeout(() => {
+          setGameState(prev => {
+            if (!prev) return prev;
+            const { newState, error } = applyAction(prev, { type });
+            return error ? prev : newState;
+          });
+        }, 1200);
+        return () => clearTimeout(timer);
+      };
+      if (gameState.attackPlanning === 'planning' && decided(gameState.attackVotes) &&
+          getAttackFunding(gameState).funded && !humanBacks(gameState.attackVotes)) {
+        return runWhenDecided(ActionTypes.EXECUTE_ATTACK);
+      }
+      if (gameState.fortressPlanning === 'planning' && decided(gameState.fortressVotes) &&
+          getFortressFunding(gameState).funded && !humanBacks(gameState.fortressVotes)) {
+        return runWhenDecided(ActionTypes.EXECUTE_FORTRESS);
+      }
+    }
+
     // --- Veche phase: auto-vote for attacks ---
     if (gameState.phase === 'veche' && gameState.attackPlanning === 'planning') {
       const nextAi = aiPlayers.findIndex((isAi, i) => isAi && gameState.attackVotes[i] === null);
@@ -370,6 +422,7 @@ const PskovGame = ({ onMenu }) => {
     gameState?.attackVotes,
     gameState?.fortressPlanning,
     gameState?.fortressVotes,
+    gameState?.vecheHeld,
     gameState?.gameOver,
     gameState?.turn,
     aiPlayers,
@@ -515,12 +568,17 @@ const PskovGame = ({ onMenu }) => {
   };
 
   // ---- Veche: campaigns and fortresses ----
-  const initiateAttack = (targetRegion) => dispatch({ type: ActionTypes.INITIATE_ATTACK, targetRegion });
+  // Who is speaking when you propose: your faction in solo play (online, the server knows);
+  // on a shared hot-seat screen it is not known
+  const localProposer = () => (aiPlayers.some(Boolean) ? aiPlayers.findIndex((isAi) => !isAi) : null);
+  const initiateAttack = (targetRegion) =>
+    dispatch({ type: ActionTypes.INITIATE_ATTACK, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer() }) });
   const voteOnAttack = (index, vote) => dispatch({ type: ActionTypes.VOTE_ATTACK, vote }, index);
   const executeAttack = () => dispatch({ type: ActionTypes.EXECUTE_ATTACK });
   const cancelAttack = () => dispatch({ type: ActionTypes.CANCEL_ATTACK });
 
-  const initiateFortressBuild = (targetRegion) => dispatch({ type: ActionTypes.INITIATE_FORTRESS, targetRegion });
+  const initiateFortressBuild = (targetRegion) =>
+    dispatch({ type: ActionTypes.INITIATE_FORTRESS, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer() }) });
   const voteOnFortress = (index, vote) => dispatch({ type: ActionTypes.VOTE_FORTRESS, vote }, index);
   const executeFortressBuild = () => dispatch({ type: ActionTypes.EXECUTE_FORTRESS });
   const cancelFortress = () => dispatch({ type: ActionTypes.CANCEL_FORTRESS });
@@ -1730,7 +1788,7 @@ const PskovGame = ({ onMenu }) => {
                     <button
                       key={regionName}
                       onClick={() => initiateAttack(regionName)}
-                      disabled={gameState.attackPlanning !== null || !isAdjacent}
+                      disabled={gameState.attackPlanning !== null || gameState.vecheHeld?.attack || !isAdjacent}
                       className={`btn-danger px-4 py-2 text-sm ${!isAdjacent ? 'opacity-50' : ''}`}
                     >
                       <div className="font-medium">{t('veche.attack', regionArgs(regionName))}</div>
@@ -1747,6 +1805,9 @@ const PskovGame = ({ onMenu }) => {
             {Object.entries(gameState.regions).filter(([name, region]) => region.controller === 'order').length === 0 && (
               <p className="text-good text-center py-2 text-sm">{t('game.allTerritoriesControlled')}</p>
             )}
+            {gameState.vecheHeld?.attack && gameState.attackPlanning === null && (
+              <p className="text-xs text-ink-muted">{t('veche.campaignHeld')}</p>
+            )}
           </div>
 
           {/* Attack Planning Interface */}
@@ -1755,6 +1816,11 @@ const PskovGame = ({ onMenu }) => {
               <h4 className="text-sm font-bold text-war mb-2">
                 {t('veche.planningAttack', regionArgs(gameState.attackTarget))}
               </h4>
+              {gameState.attackProposer !== null && gameState.attackProposer !== undefined && (
+                <p className="text-xs text-ink-light mb-1">
+                  {t('veche.proposedBy', { faction: t(`factions.${gameState.players[gameState.attackProposer].faction}`) })}
+                </p>
+              )}
               <p className="text-xs text-war mb-3">{coinify(t('veche.attackRequiresFunding'))}</p>
 
               {(() => {
@@ -1840,13 +1906,17 @@ const PskovGame = ({ onMenu }) => {
                         <p className={`text-sm font-semibold ${attackSucceeds ? 'text-good' : 'text-war'}`}>
                           {t('veche.result', { result: attackSucceeds ? t('veche.attackFunded') : t('veche.attackCancelledCaps') })}
                         </p>
+                        {/* The votes decide: a funded campaign marches, an unfunded one is called off */}
                         <div className="mt-3 flex gap-2 justify-center">
-                          <button onClick={() => executeAttack()} disabled={!attackSucceeds} className="btn-danger px-4 py-2 text-sm">
-                            {attackSucceeds ? t('veche.launchAttack') : t('veche.cannotLaunch')}
-                          </button>
-                          <button onClick={cancelAttack} className="btn-secondary px-4 py-2 text-sm">
-                            {t('veche.cancel')}
-                          </button>
+                          {attackSucceeds ? (
+                            <button onClick={() => executeAttack()} className="btn-danger px-4 py-2 text-sm">
+                              {t('veche.launchAttack')}
+                            </button>
+                          ) : (
+                            <button onClick={cancelAttack} className="btn-secondary px-4 py-2 text-sm">
+                              {t('veche.callOff')}
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -1894,7 +1964,7 @@ const PskovGame = ({ onMenu }) => {
                   <button
                     key={regionName}
                     onClick={() => initiateFortressBuild(regionName)}
-                    disabled={gameState.fortressPlanning !== null}
+                    disabled={gameState.fortressPlanning !== null || gameState.vecheHeld?.fortress}
                     className="btn-accent px-4 py-2 text-sm"
                   >
                     <div className="font-medium">{t('veche.buildFortress')}</div>
@@ -1906,6 +1976,9 @@ const PskovGame = ({ onMenu }) => {
             {Object.entries(gameState.regions).filter(([name, region]) => region.controller === 'republic' && !region.fortress).length === 0 && (
               <p className="text-good text-center py-2 text-sm">{t('veche.allFortresses')}</p>
             )}
+            {gameState.vecheHeld?.fortress && gameState.fortressPlanning === null && (
+              <p className="text-xs text-ink-muted mt-2">{t('veche.fortressHeld')}</p>
+            )}
 
             {/* Fortress Planning Interface */}
             {gameState.fortressPlanning === 'planning' && (
@@ -1913,6 +1986,11 @@ const PskovGame = ({ onMenu }) => {
                 <h4 className="text-sm font-semibold text-ink mb-2">
                   {t('veche.planningFortress', regionArgs(gameState.fortressTarget))}
                 </h4>
+                {gameState.fortressProposer !== null && gameState.fortressProposer !== undefined && (
+                  <p className="text-xs text-ink-light mb-1">
+                    {t('veche.proposedBy', { faction: t(`factions.${gameState.players[gameState.fortressProposer].faction}`) })}
+                  </p>
+                )}
                 <p className="text-xs text-ink-muted mb-3">{coinify(t('veche.fortressRequiresFunding'))}</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -1991,7 +2069,6 @@ const PskovGame = ({ onMenu }) => {
                             )}
                             <div className="flex gap-2 justify-center">
                               <button onClick={executeFortressBuild} className="btn-accent px-4 py-2 text-sm">{t('veche.buildFortressButton')}</button>
-                              <button onClick={cancelFortress} className="btn-secondary px-4 py-2 text-sm">{t('veche.cancelFortress')}</button>
                             </div>
                           </div>
                         );
