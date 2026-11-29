@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toggleLanguage } from './i18n';
 import { fmtCoins } from './format';
@@ -85,6 +85,22 @@ const PskovGame = ({ onMenu }) => {
   const setDiscussionLoading = useGameStore((state) => state.setDiscussionLoading);
   const addDiscussionMessages = useGameStore((state) => state.addDiscussionMessages);
   const clearDiscussion = useGameStore((state) => state.clearDiscussion);
+
+  // The header's height (it wraps to two rows on narrower screens): the map column
+  // sticks just below it and sizes itself to the rest of the screen
+  const headerRef = useRef(null);
+  const [headerHeight, setHeaderHeight] = useState(56);
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const measure = () => setHeaderHeight(Math.round(el.getBoundingClientRect().height));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+    // The header first mounts once there is a game state (a loading screen comes first)
+  }, [Boolean(gameState)]);
 
   // Help modal state
   const [showHelp, setShowHelp] = useState(false);
@@ -833,12 +849,12 @@ const PskovGame = ({ onMenu }) => {
   };
 
   return (
-    <div className="parchment-bg min-h-screen">
+    <div className="parchment-bg min-h-screen" style={{ '--header-h': `${headerHeight}px` }}>
 
       <PhaseBanner turn={gameState.turn} phase={gameState.phase} hidden={isGameOver} />
 
       {/* ===== HEADER BAR ===== */}
-      <header className="game-header sticky top-0 z-30 px-3 sm:px-4 py-2">
+      <header ref={headerRef} className="game-header sticky top-0 z-30 px-3 sm:px-4 py-2">
         <div className="max-w-screen-2xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Title (hidden on phones to leave room for the turn counter) */}
           <h1 className="hidden sm:block font-display text-xl font-bold tracking-wide flex-shrink-0" style={{ color: '#e6d3a8' }}>
@@ -856,9 +872,9 @@ const PskovGame = ({ onMenu }) => {
           </div>
 
           {/* Phase Pills (resources phase is auto-skipped, so hide it).
-              Below xl they get their own row so the header never overflows. */}
+              Below lg they get their own row so the header never overflows. */}
           {!isGameOver && (
-            <div className="order-last w-full xl:order-none xl:w-auto xl:flex-1 flex items-center gap-1.5 justify-center">
+            <div className="order-last w-full lg:order-none lg:w-auto lg:flex-1 flex items-center gap-1.5 justify-center">
               {(() => {
                 const visiblePhases = phases.filter(p => p !== 'resources');
                 const displayPhase = gameState.phase === 'resources' ? 'construction' : gameState.phase;
@@ -949,15 +965,15 @@ const PskovGame = ({ onMenu }) => {
         </div>
       </header>
 
-      {/* ===== 2-COLUMN BODY ===== */}
-      {/* Layout. Phones/tablets: one column — player cards, phase content, then effects and map.
-          Desktop: a grid with players and map on the left and the phase content on the right. */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start max-w-screen-2xl mx-auto px-3 sm:px-4 pt-3 pb-6">
+      {/* ===== BODY ===== */}
+      {/* Layout. Phones/tablets: one column — player cards and effects, phase content, then the map.
+          Desktop: the map in its own column on the left, sized to fit the screen and kept in view;
+          player cards and effects in a row above the phase content on the right. */}
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-5 lg:gap-y-3 lg:items-start max-w-screen-2xl mx-auto px-3 sm:px-4 pt-3 pb-6">
 
-        <section className="lg:col-start-1 lg:row-start-1" aria-label={t('game.victoryPoints')}>
-          {/* Player cards: who is who, money, strength and score at a glance */}
-          {/* Three across on phones and tablets (compact on phones), stacked on desktop */}
-          <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
+        <section className="space-y-2 min-w-0 lg:col-start-2 lg:row-start-1" aria-label={t('game.victoryPoints')}>
+          {/* Player cards: who is who, money, strength and score at a glance (compact on phones) */}
+          <div className="grid grid-cols-3 gap-2">
             {gameState.players.map((player, index) => {
               const isYou = mode === 'online' && index === playerId;
               const isAi = mode === 'local' && aiPlayers[index];
@@ -1033,10 +1049,31 @@ const PskovGame = ({ onMenu }) => {
             })}
           </div>
 
+          {/* Active effects: one compact line, next to the strengths they change */}
+          {gameState.activeEffects.length > 0 && (
+            <div className="card-parchment px-3 py-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs">
+              <h4 className="label-sc text-sm text-ink-light">{t('game.activeEffects')}</h4>
+              {gameState.activeEffects.map((effect) => (
+                <span key={effect.id} className="text-ink-light">
+                  {getEffectDescription(effect)}
+                  <span className="text-ink-muted">
+                    {' · '}{t('game.turnsLeft', { count: effect.turnsRemaining })}
+                    {effect.type === 'strength_bonus' && <span className="text-good font-semibold"> +{effect.value}</span>}
+                    {effect.type === 'strength_penalty' && <span className="text-war font-semibold"> {effect.value}</span>}
+                    {effect.type === 'income_penalty' && <span className="text-war font-semibold"> {(effect.value * 100).toFixed(0)}%</span>}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {!isGameOver && isPskovThreatened(gameState.regions, rules) && (
+            <p className="px-1 text-xs sm:text-sm font-semibold text-war" role="status">{t('siege.capitalWarning')}</p>
+          )}
         </section>
 
         {/* Phase content */}
-        <main className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+        <main className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
 
           {/* AI construction turn: show who is building instead of an empty column */}
           {gameState.phase === 'construction' && !isGameOver && mode === 'local' && aiPlayers[gameState.currentPlayer] && (() => {
@@ -1267,17 +1304,18 @@ const PskovGame = ({ onMenu }) => {
       })()}
 
       {/* ===== EVENTS PHASE ===== */}
-      {gameState.phase === 'events' && gameState.currentEvent && !isGameOver && (
-        <div className="phase-enter">
-          {/* Side-by-side layout: event card left, content right */}
-          {true && (
-            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+      {/* One panel: the event card on the left (a banner on top below desktop width) and its text beside it.
+          The card stretches to the text's height, so the two always end together. */}
+      {gameState.phase === 'events' && gameState.currentEvent && !isGameOver && (() => {
+        const eventImage = getEventImage(gameState.currentEvent.id);
+        const cardUp = gameState.eventImageRevealed || !eventImage;
+        return (
+            <div className="card-parchment-raised phase-enter p-3 sm:p-4 flex flex-col xl:flex-row gap-4 xl:gap-5">
 
-              {/* The event card: dealt face down, then flipped once its art has loaded.
-                  A wide banner on small screens, a portrait card on wide ones. */}
-              {getEventImage(gameState.currentEvent.id) && (
-                <div className="w-full xl:w-[38%] xl:max-w-[440px] flex-shrink-0 xl:sticky xl:top-20">
-                  <div className={`flip-card aspect-[16/9] sm:aspect-[21/9] xl:aspect-[2/3] ${gameState.eventImageRevealed ? 'is-flipped' : ''}`}>
+              {/* The event card: dealt face down, then flipped once its art has loaded */}
+              {eventImage && (
+                <div className="flex-shrink-0 xl:w-[36%] xl:max-w-[22rem]">
+                  <div className={`flip-card aspect-[16/9] sm:aspect-[21/9] xl:aspect-auto xl:h-full xl:min-h-[26rem] ${gameState.eventImageRevealed ? 'is-flipped' : ''}`}>
                     <div className="flip-card-inner">
                       {/* Card back */}
                       <div className="flip-face card-back" aria-hidden={gameState.eventImageRevealed}>
@@ -1298,7 +1336,7 @@ const PskovGame = ({ onMenu }) => {
                       <div className="flip-face flip-front">
                         <div className="art-frame h-full">
                           <img
-                            src={getEventImage(gameState.currentEvent.id)}
+                            src={eventImage}
                             alt=""
                             className="art block w-full h-full object-cover"
                             style={{ objectPosition: `center ${getEventImageFocus(gameState.currentEvent.id)}` }}
@@ -1310,10 +1348,8 @@ const PskovGame = ({ onMenu }) => {
                 </div>
               )}
 
-              {/* The card's text appears once it has been turned over */}
-              <div className={`card-parchment-raised p-4 sm:p-5 flex-1 min-w-0 ${
-                gameState.eventImageRevealed || !getEventImage(gameState.currentEvent.id) ? 'event-content-in' : 'hidden'
-              }`}>
+              {/* The card's text: laid out from the start (so nothing jumps), shown once the card is turned over */}
+              <div className={`flex-1 min-w-0 xl:py-2 xl:pr-1 xl:flex xl:flex-col xl:justify-center ${cardUp ? 'event-content-in' : 'invisible'}`}>
               <h3 className="heading-serif text-xl text-center mb-3">{t('game.event', { name: getEventName(gameState.currentEvent) })}</h3>
               {/* Order attacks describe themselves below with the real, turn-scaled strength;
                   only the retaliation card has extra story to tell */}
@@ -1754,16 +1790,11 @@ const PskovGame = ({ onMenu }) => {
               )}
 
               {/* Council Discussion - inline in events column (AI players only) */}
-              {hasAiCouncil && (
-                <div className="mt-4">
-                  <DiscussionPanel />
-                </div>
-              )}
+              {hasAiCouncil && <DiscussionPanel className="mt-4" />}
+              </div>
             </div>
-            </div>
-          )}
-        </div>
-      )}
+        );
+      })()}
 
       {/* ===== VECHE (ASSEMBLY) PHASE ===== */}
       {gameState.phase === 'veche' && !isGameOver && (
@@ -2203,8 +2234,8 @@ const PskovGame = ({ onMenu }) => {
 
           {/* ===== ACTION BAR: the single "what next" control, pinned to the bottom of the screen ===== */}
           {primaryAction && (
-            <div className="sticky bottom-0 z-20 pb-3 pt-2 -mt-2 bg-gradient-to-t from-parchment-100 via-parchment-100/90 to-transparent">
-              <div className="card-parchment-raised flex items-center gap-3 px-4 py-3">
+            <div className="sticky bottom-3 z-20">
+              <div className="card-parchment-raised action-bar flex items-center gap-3 px-4 py-3">
                 <p className="flex-1 min-w-0 text-sm text-ink-light" aria-live="polite">
                   {primaryAction.hint}
                 </p>
@@ -2222,36 +2253,10 @@ const PskovGame = ({ onMenu }) => {
 
         </main>
 
-        {/* Effects and map */}
-        <aside className="space-y-3 lg:col-start-1 lg:row-start-2">
-          {/* Active Effects (compact) */}
-          {gameState.activeEffects.length > 0 && (
-            <div className="card-parchment p-3">
-              <h4 className="font-display text-sm font-medium text-ink-light tracking-wide mb-2">{t('game.activeEffects')}</h4>
-              <div className="space-y-1.5">
-                {gameState.activeEffects.map((effect) => (
-                  <div key={effect.id} className="flex justify-between items-center text-xs">
-                    <span className="text-ink-light">{getEffectDescription(effect)}</span>
-                    <span className="text-ink-muted ml-2 flex-shrink-0">
-                      {t('game.turnsLeft', { count: effect.turnsRemaining })}
-                      {' '}
-                      {effect.type === 'strength_bonus' && `+${effect.value}`}
-                      {effect.type === 'strength_penalty' && `${effect.value}`}
-                      {effect.type === 'income_penalty' && `${(effect.value * 100).toFixed(0)}%`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Map: capped on tablets so the portrait image does not fill the screen */}
-          <div className="max-w-sm mx-auto lg:max-w-none">
-            <GameMap gameState={gameState} {...getMapProps()} />
-            {!isGameOver && isPskovThreatened(gameState.regions, rules) && (
-              <p className="mt-2 text-xs sm:text-sm font-semibold text-war text-center" role="status">{t('siege.capitalWarning')}</p>
-            )}
-          </div>
+        {/* Map. Phones/tablets: below the phase content, capped so the tall image does not fill the screen.
+            Desktop: a column as wide as the screen's height allows, held in view while the page scrolls. */}
+        <aside className="game-map-col w-full max-w-sm mx-auto lg:mx-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-[calc(var(--header-h)+0.75rem)]">
+          <GameMap gameState={gameState} {...getMapProps()} />
         </aside>
 
       </div>
