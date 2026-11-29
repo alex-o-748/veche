@@ -45,6 +45,15 @@ export const HowToPlay = ({ onContinue, isModal = false }) => {
       ],
     },
     {
+      title: t('howToPlay.officesTitle'),
+      items: [
+        t('howToPlay.office1'),
+        t('howToPlay.office2'),
+        t('howToPlay.office3'),
+        t('howToPlay.office4'),
+      ],
+    },
+    {
       title: t('howToPlay.actionsTitle'),
       items: [
         t('howToPlay.action1'),

@@ -82,9 +82,9 @@ export let GLORY_PER_COIN = 1;
 
 // Merchant buildings sit safe inside Pskov, so they are worth less VP.
 // Building VP only: Glory and bonus points are never multiplied.
-// Classic rules use ×0.5; with Glory and the siege, ×0.6 keeps Merchants near a 30% win rate.
+// Classic rules use ×0.5; with Glory, the siege and the offices, ×0.65 keeps Merchants near a 30% win rate.
 export const MERCHANT_VP_MULTIPLIER = 0.5;
-export const MERCHANT_VP_MULTIPLIER_STANDARD = 0.6;
+export const MERCHANT_VP_MULTIPLIER_STANDARD = 0.65;
 
 // Balance experiments only (simulate.js --glory= / --merchant-vp=): override the tuning knobs
 export let merchantVpOverride = null;
@@ -93,14 +93,35 @@ export const setTuning = ({ gloryPerCoin, merchantVpMultiplier } = {}) => {
   if (merchantVpMultiplier !== undefined) merchantVpOverride = merchantVpMultiplier;
 };
 
-// Rule sets. "standard" adds Glory and the Siege of Pskov; "classic" is the game without them.
+// Offices: the Veche elects a Voevoda (war) and a Posadnik (peace) at the assembly of these turns.
+// Each term runs until the next election. Before the first, anyone may propose campaigns and fortresses.
+export const ELECTION_TURNS = [3, 8, 13, 18];
+// VP for taking an office. Never multiplied for Merchants.
+export const PRESTIGE_PER_TERM = 2;
+// Every church or monastery adds this much to its owner's offer in an election
+export const CHURCH_INFLUENCE = 1;
+// The Voevoda leads the host: extra strength in every battle the Voevoda fights
+export const VOEVODA_STRENGTH_BONUS = 5;
+
+// Rule sets. "standard" adds Glory, the Siege of Pskov, the offices and stone churches;
+// "classic" is the game without them.
 export const RULESETS = {
-  standard: { glory: true, siege: true, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD },
-  classic: { glory: false, siege: false, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER },
+  standard: {
+    glory: true,
+    siege: true,
+    offices: true,
+    stoneChurches: true,
+    merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+  },
+  classic: { glory: false, siege: false, offices: false, stoneChurches: false, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER },
 };
 
-// The rules a game is played with (old saves have none: they get the standard rules)
-export const getRules = (state) => ({ ...RULESETS.standard, ...(state?.rules || {}) });
+// The rules a game is played with. Saves from before a rule existed get it from their
+// rule set (old saves with no rule set at all play the standard rules).
+export const getRules = (state) => ({
+  ...(RULESETS[state?.ruleset] || RULESETS.standard),
+  ...(state?.rules || {}),
+});
 
 // Merchant building VP multiplier under a set of rules
 export const getMerchantVpMultiplier = (rules = RULESETS.standard) =>
@@ -171,6 +192,7 @@ const createPlayer = (faction) => ({
   improvements: 0,
   bonusPoints: 0,
   glory: 0,
+  prestige: 0,
   expeditions: 0,
   religiousBuildings: 0,
 });
@@ -191,6 +213,7 @@ export const createVecheState = () => ({
   vecheHeld: { attack: false, fortress: false },
   attackProposer: null,
   fortressProposer: null,
+  electionResults: [], // the elections this assembly held, for the screen
 });
 
 // Create complete initial game state
@@ -250,6 +273,10 @@ export const createInitialGameState = (options = {}) => ({
 
   // Each assembly debates at most one campaign and one fortress (see createVecheState)
   ...createVecheState(),
+
+  // Offices (standard rules): who holds them, and the election under way, if any
+  offices: { posadnik: null, voevoda: null },
+  election: null,
 
   // Core game data
   regions: createInitialRegions(),

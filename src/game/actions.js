@@ -29,6 +29,13 @@ import { executeAttack as executeAttackCombat, awardGlory } from './combat.js';
 import { drawEvent, resolveEvent as resolveEventHelper } from './events.js';
 import { randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
+import {
+  getProposers,
+  isElectionTurn,
+  startElection,
+  placeElectionBid,
+  decideElectionTie,
+} from './offices.js';
 
 export const MAX_TURNS = 20;
 
@@ -60,6 +67,10 @@ export const ActionTypes = {
   VOTE_FORTRESS: 'VOTE_FORTRESS',
   EXECUTE_FORTRESS: 'EXECUTE_FORTRESS',
   CANCEL_FORTRESS: 'CANCEL_FORTRESS',
+
+  // Veche phase - Elections (standard rules)
+  BID_ELECTION: 'BID_ELECTION',
+  DECIDE_ELECTION_TIE: 'DECIDE_ELECTION_TIE',
 
   // Game control
   RESET_GAME: 'RESET_GAME',
@@ -131,19 +142,62 @@ export const validateAction = (state, action, playerId) => {
       if (state.fortressVotes[playerId] !== null) return { error: 'Already voted' };
       return { valid: true };
 
+    case ActionTypes.BID_ELECTION:
+      if (!state.election.eligible.includes(playerId)) return { error: 'You cannot stand for this office' };
+      if (state.election.bids[playerId] !== null) return { error: 'Already made an offer' };
+      return { valid: true };
+
+    case ActionTypes.DECIDE_ELECTION_TIE:
+      if (state.election.presiding !== playerId) return { error: 'Only the Posadnik breaks a tie' };
+      return { valid: true };
+
     default:
       return { valid: true };
   }
 };
 
+// Who is putting a proposal to the Veche: the sender when there is one (online, where a
+// client cannot speak for another faction); otherwise the faction the local call names
+const actionProposer = (action, playerId) =>
+  playerId !== null && playerId !== undefined ? playerId : action.proposer ?? null;
+
+// Before the first election anyone may propose; after it, only the office holder
+const mayPropose = (state, kind, proposer) => {
+  const allowed = getProposers(state, kind);
+  return allowed.length === 3 || allowed.includes(proposer);
+};
+
 // Veche rules that hold for every caller, trusted local calls included:
 // one campaign and one fortress per assembly, and once everyone has voted the
 // votes decide. Nobody can call off what the veche has funded, or launch it early.
-const validateVecheAction = (state, action) => {
+const validateVecheAction = (state, action, playerId) => {
   const held = state.vecheHeld || {};
+  const proposer = actionProposer(action, playerId);
   switch (action.type) {
+    case ActionTypes.NEXT_PHASE:
+      if (state.phase === 'veche' && state.election) return { error: 'The election is not finished' };
+      return { valid: true };
+
+    case ActionTypes.BID_ELECTION: {
+      const { election } = state;
+      if (!election) return { error: 'No election under way' };
+      if (election.tied) return { error: 'The offers are in' };
+      if (playerId === null || playerId === undefined) return { error: 'Player ID required' };
+      const bid = Number(action.bid);
+      if (!Number.isInteger(bid) || bid < 0) return { error: 'An offer is a whole number of coins' };
+      if (bid > Math.floor(state.players[playerId].money)) return { error: 'Not enough money' };
+      return { valid: true };
+    }
+
+    case ActionTypes.DECIDE_ELECTION_TIE:
+      if (!state.election?.tied) return { error: 'No tie to break' };
+      if (!state.election.tied.includes(action.winner)) return { error: 'That faction is not tied' };
+      return { valid: true };
+
     case ActionTypes.INITIATE_ATTACK:
       if (state.phase !== 'veche') return { error: 'Not in the Veche' };
+      if (state.election) return { error: 'The election comes first' };
+      if (!mayPropose(state, 'attack', proposer)) return { error: 'Only the Voevoda can call a campaign' };
       if (state.attackPlanning) return { error: 'A campaign is already being planned' };
       if (held.attack) return { error: 'This assembly has already debated a campaign' };
       if (!getValidRepublicAttackTargets(state.regions).includes(action.targetRegion)) {
@@ -165,6 +219,8 @@ const validateVecheAction = (state, action) => {
 
     case ActionTypes.INITIATE_FORTRESS:
       if (state.phase !== 'veche') return { error: 'Not in the Veche' };
+      if (state.election) return { error: 'The election comes first' };
+      if (!mayPropose(state, 'fortress', proposer)) return { error: 'Only the Posadnik can call a fortress' };
       if (state.fortressPlanning) return { error: 'A fortress is already being planned' };
       if (held.fortress) return { error: 'This assembly has already debated a fortress' };
       if (!getRegionsForFortress(state.regions).includes(action.targetRegion)) {
@@ -192,6 +248,10 @@ const validateVecheAction = (state, action) => {
 // Apply an action to the game state.
 // playerId: who sent the action (validated when given); null for trusted local calls.
 export const applyAction = (state, action, playerId = null, randomValues = {}) => {
+  // Veche-wide checks come first (an election must exist before anyone can bid in it)
+  const vecheFirst = validateVecheAction(state, action, playerId);
+  if (vecheFirst.error) return { newState: state, error: vecheFirst.error };
+
   // Validate action if playerId is provided
   if (playerId !== null && playerId !== undefined) {
     const validation = validateAction(state, action, playerId);
@@ -199,9 +259,6 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
       return { newState: state, error: validation.error };
     }
   }
-
-  const vecheCheck = validateVecheAction(state, action);
-  if (vecheCheck.error) return { newState: state, error: vecheCheck.error };
 
   const actor = constructionActor(state, playerId);
 
@@ -256,7 +313,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
 
     case ActionTypes.INITIATE_ATTACK:
       return {
-        newState: initiateAttack(state, action.targetRegion, action.proposer ?? playerId),
+        newState: initiateAttack(state, action.targetRegion, actionProposer(action, playerId)),
         result: { type: 'attack_initiated' },
       };
 
@@ -278,7 +335,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
 
     case ActionTypes.INITIATE_FORTRESS:
       return {
-        newState: initiateFortress(state, action.targetRegion, action.proposer ?? playerId),
+        newState: initiateFortress(state, action.targetRegion, actionProposer(action, playerId)),
         result: { type: 'fortress_initiated' },
       };
 
@@ -296,6 +353,18 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
       return {
         newState: cancelFortress(state),
         result: { type: 'fortress_cancelled' },
+      };
+
+    case ActionTypes.BID_ELECTION:
+      return {
+        newState: placeElectionBid(state, playerId, Number(action.bid)),
+        result: { type: 'election_bid' },
+      };
+
+    case ActionTypes.DECIDE_ELECTION_TIE:
+      return {
+        newState: decideElectionTie(state, action.winner),
+        result: { type: 'election_tie_decided' },
       };
 
     case ActionTypes.RESET_GAME:
@@ -367,7 +436,10 @@ export const nextPhase = (state) => {
       fortressPlanning: null,
       fortressTarget: null,
       fortressVotes: [null, null, null],
+      election: null,
     });
+    // On an election turn the assembly first elects a Voevoda, then a Posadnik
+    if (isElectionTurn(newState)) newState = startElection(newState, 'voevoda');
   }
 
   // Clear event state when leaving events phase
@@ -764,9 +836,9 @@ export const calculateBuildingVictoryPoints = (player, rules) => {
   return buildingVP * (player.faction === 'Merchants' ? getMerchantVpMultiplier(rules) : 1);
 };
 
-// Total victory points: buildings + bonus points (auction) + Glory
+// Total victory points: buildings + bonus points (auction) + Glory + prestige (offices)
 export const calculateVictoryPoints = (player, rules) =>
-  calculateBuildingVictoryPoints(player, rules) + (player.bonusPoints || 0) + (player.glory || 0);
+  calculateBuildingVictoryPoints(player, rules) + (player.bonusPoints || 0) + (player.glory || 0) + (player.prestige || 0);
 
 // Check game result
 export const getGameResult = (state) => {
@@ -787,6 +859,7 @@ export const getGameResult = (state) => {
         buildingVP: calculateBuildingVictoryPoints(player, rules),
         bonus: player.bonusPoints || 0,
         glory: player.glory || 0,
+        prestige: player.prestige || 0,
       },
     };
   });

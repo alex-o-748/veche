@@ -9,6 +9,8 @@
 //   node simulate.js 3000 --classic          # the rules without Glory and the siege
 //   node simulate.js 3000 --never-pay=Merchants      # one faction pays for nothing shared
 //   node simulate.js 3000 --defence-only=Merchants   # one faction funds only defences
+//   node simulate.js 3000 --never-bid=Nobles         # one faction never bids for an office
+//   node simulate.js 3000 --all-in=Merchants         # one faction bids every coin for every office
 //   node simulate.js 3000 --merchant-vp=0.6          # try another Merchant VP multiplier
 //   node simulate.js 3000 --glory=0.5                # try another Glory per coin
 //   node simulate.js --check                 # replay the seeded games, compare to the snapshot
@@ -86,6 +88,8 @@ const ruleset = flag('classic') ? 'classic' : 'standard';
 const policies = {};
 if (flag('never-pay')) policies[flag('never-pay')] = 'never_pay';
 if (flag('defence-only')) policies[flag('defence-only')] = 'defence_only';
+if (flag('never-bid')) policies[flag('never-bid')] = 'never_bid';
+if (flag('all-in')) policies[flag('all-in')] = 'all_in';
 
 // Tuning knobs: the engine reads these constants through live ES module bindings,
 // so overriding them needs the engine's own setters. They are plain exports, so we
@@ -102,7 +106,7 @@ if (flag('merchant-vp') || flag('glory')) {
 }
 
 const stats = Object.fromEntries(
-  ['Nobles', 'Merchants', 'Commoners'].map((f) => [f, { wins: 0, totalVP: 0, totalMoney: 0, totalGlory: 0 }])
+  ['Nobles', 'Merchants', 'Commoners'].map((f) => [f, { wins: 0, totalVP: 0, totalMoney: 0, totalGlory: 0, totalPrestige: 0, terms: 0 }])
 );
 let pskovFell = 0;
 const startTime = Date.now();
@@ -116,6 +120,7 @@ for (let i = 0; i < NUM_GAMES; i++) {
     stats[ranking.faction].totalVP += ranking.victoryPoints;
     stats[ranking.faction].totalMoney += ranking.money;
     stats[ranking.faction].totalGlory += ranking.breakdown.glory;
+    stats[ranking.faction].totalPrestige += ranking.breakdown.prestige;
   }
 
   // When Pskov falls, everyone loses
@@ -134,9 +139,9 @@ const setup = [
 ].filter(Boolean).join(', ');
 
 console.log(`\nFaction Balance Simulation (${NUM_GAMES} games, ${setup}, ${elapsed}s)`);
-console.log('='.repeat(64));
-console.log('Faction'.padEnd(14) + 'Wins'.padStart(6) + 'Win%'.padStart(8) + 'Avg VP'.padStart(9) + 'Avg Glory'.padStart(11) + 'Avg Money'.padStart(11));
-console.log('-'.repeat(64));
+console.log('='.repeat(74));
+console.log('Faction'.padEnd(14) + 'Wins'.padStart(6) + 'Win%'.padStart(8) + 'Avg VP'.padStart(9) + 'Avg Glory'.padStart(11) + 'Prestige'.padStart(10) + 'Avg Money'.padStart(11));
+console.log('-'.repeat(74));
 for (const faction of Object.keys(stats)) {
   const s = stats[faction];
   console.log(
@@ -145,8 +150,9 @@ for (const faction of Object.keys(stats)) {
       pct(s.wins).padStart(8) +
       (s.totalVP / NUM_GAMES).toFixed(1).padStart(9) +
       (s.totalGlory / NUM_GAMES).toFixed(1).padStart(11) +
+      (s.totalPrestige / NUM_GAMES).toFixed(1).padStart(10) +
       (s.totalMoney / NUM_GAMES).toFixed(1).padStart(11)
   );
 }
-console.log('-'.repeat(64));
+console.log('-'.repeat(74));
 console.log(`Pskov fell: ${pskovFell}/${NUM_GAMES} (${pct(pskovFell)}) — everyone loses`);

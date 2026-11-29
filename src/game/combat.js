@@ -10,10 +10,12 @@ import {
   BUILDING_NAMES,
   RELIGIOUS_BUILDING_TYPES,
   formatRegionName,
+  getRules,
 } from './state.js';
 import { getStrengthModifier } from './effects.js';
 import { random, randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
+import { getVoevodaBonus } from './offices.js';
 
 // Calculate Order turn-based strength bonus
 // The Order grows stronger over time, gaining ORDER_TURN_SCALING strength
@@ -44,11 +46,13 @@ export const calculatePlayerStrength = (player, activeEffects) => {
   return Math.max(0, strength);
 };
 
-// Calculate total strength for multiple players
-export const calculateTotalStrength = (players, playerIndices, activeEffects) => {
-  return playerIndices.reduce((total, index) => {
+// Calculate total strength for multiple players.
+// offices: who holds the offices (state.offices); the Voevoda adds strength to a battle it fights in.
+export const calculateTotalStrength = (players, playerIndices, activeEffects, offices = null) => {
+  const strength = playerIndices.reduce((total, index) => {
     return total + calculatePlayerStrength(players[index], activeEffects);
   }, 0);
+  return strength + getVoevodaBonus(offices, playerIndices);
 };
 
 // Get victory chance based on strength difference
@@ -151,7 +155,7 @@ export const executeBattle = (
   const gloryPerPlayer = options.gloryPerPlayer || 0;
 
   // Calculate Pskov strength
-  const pskovStrength = calculateTotalStrength(players, defendingPlayers, activeEffects);
+  const pskovStrength = calculateTotalStrength(players, defendingPlayers, activeEffects, state.offices);
 
   // Add fortress bonus if defending
   let finalPskovStrength = pskovStrength;
@@ -214,7 +218,7 @@ export const executeAttack = (state, targetRegion, attackingPlayers, randomValue
   const orderStrength = getOrderDefenseStrength(state, targetRegion);
 
   // Calculate Pskov strength (attacking, so no fortress bonus for attackers)
-  const pskovStrength = calculateTotalStrength(players, attackingPlayers, activeEffects);
+  const pskovStrength = calculateTotalStrength(players, attackingPlayers, activeEffects, state.offices);
 
   // Execute battle
   const strengthDiff = pskovStrength - orderStrength;
@@ -272,10 +276,14 @@ export const getOrderDefenseStrength = (state, targetRegion) =>
   ORDER_BASE_STRENGTH + getOrderTurnBonus(state.turn) +
   (state.regions[targetRegion]?.fortress ? FORTRESS_DEFENSE_BONUS : 0);
 
-// Destroy random buildings in a region (for events like uprising, fire)
+// Destroy random buildings in a region (for events like uprising, fire).
+// Under the standard rules churches and monasteries are stone: fire and riot spare them.
 export const destroyRandomBuildings = (state, regionName, count = 1) => {
   const region = state.regions[regionName];
-  const buildingTypes = Object.entries(region.buildings).filter(([_, cnt]) => cnt > 0);
+  const stone = getRules(state).stoneChurches;
+  const buildingTypes = Object.entries(region.buildings).filter(
+    ([type, cnt]) => cnt > 0 && !(stone && RELIGIOUS_BUILDING_TYPES.has(type))
+  );
 
   if (buildingTypes.length === 0) {
     return {

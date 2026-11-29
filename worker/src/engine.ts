@@ -25,6 +25,12 @@ export interface GameAction {
   item?: 'weapons' | 'armor';
   vote?: unknown;
   targetRegion?: string;
+  /** Election offer in coins (BID_ELECTION) */
+  bid?: number | string;
+  /** The tied faction the Posadnik chooses (DECIDE_ELECTION_TIE) */
+  winner?: number;
+  /** Local play only: who proposes; online the sender always does */
+  proposer?: number | null;
 }
 
 export interface RandomValues {

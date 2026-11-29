@@ -17,6 +17,7 @@ import {
 } from './state.js';
 import { random, randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
+import { getCastingVote } from './offices.js';
 
 // Shorthand: return the state with an outcome
 const done = (state, key, params = {}, english = null) =>
@@ -123,7 +124,8 @@ export const eventTypes = {
 
   voting: {
     resolve: (event, state, votes) => {
-      let winningOption = getVotingResult(votes, event.defaultOption || 'send_back');
+      // A split vote: the Posadnik's choice carries; without a Posadnik, the card's default
+      let winningOption = getVotingResult(votes, getCastingVote(state, votes) || event.defaultOption || 'send_back');
 
       // "Accept" is only chosen if its voters can pay for it
       if (winningOption === 'accept' && event.acceptCost && !payShared(state, votes, 'accept', event.acceptCost)) {

@@ -4,9 +4,11 @@
 // (src/game, or the worker's bundle of it) and returns the final state.
 //
 // options.ruleset   'standard' | 'classic'
-// options.policies  { [faction]: 'default' | 'never_pay' | 'defence_only' }
+// options.policies  { [faction]: 'default' | 'never_pay' | 'defence_only' | 'never_bid' | 'all_in' }
 //   never_pay     pays for nothing shared: no defence, campaign, fortress, event costs or bids
 //   defence_only  funds defences against the Order, nothing else shared
+//   never_bid     plays as the AI does but never offers anything for an office
+//   all_in        plays as the AI does but offers every coin it has for every office
 // options.onTurn    called with the state at the end of every turn
 
 const FACTIONS = ['Nobles', 'Merchants', 'Commoners'];
@@ -16,7 +18,7 @@ const freeOption = (event) =>
   (event.options.find((o) => !o.costText && !o.requiresMinMoney) || event.options[event.options.length - 1]).id;
 
 const decideVote = (engine, state, p, event, policy) => {
-  if (policy === 'default') return engine.decideEventVote(state, p, event);
+  if (!['never_pay', 'defence_only'].includes(policy)) return engine.decideEventVote(state, p, event);
   if (event.type === 'order_attack') return policy === 'defence_only' ? engine.decideEventVote(state, p, event) : false;
   if (event.type === 'voting') return freeOption(event);
   if (event.type === 'auction') return '0';
@@ -27,7 +29,13 @@ const decideVote = (engine, state, p, event, policy) => {
 export function playGame(engine, options = {}) {
   const { ActionTypes, applyAction, nextPhase } = engine;
   const policies = FACTIONS.map((f) => options.policies?.[f] || 'default');
-  const pays = (p) => policies[p] === 'default';
+  // Factions that join shared spending (the bidding policies still do)
+  const pays = (p) => !['never_pay', 'defence_only'].includes(policies[p]);
+  const bidFor = (s, p) => {
+    if (policies[p] === 'never_pay' || policies[p] === 'never_bid') return 0;
+    if (policies[p] === 'all_in') return Math.floor(s.players[p].money);
+    return engine.decideElectionBid(s, p);
+  };
   let state = engine.createInitialGameState({ ruleset: options.ruleset });
 
   while (state.turn <= engine.MAX_TURNS && !state.gameOver) {
@@ -70,8 +78,22 @@ export function playGame(engine, options = {}) {
 
     state = nextPhase(state); // events → veche
 
-    // --- VECHE phase: a campaign, then a fortress, proposed as the AI proposes them in play ---
-    const campaign = engine.decideCampaignProposal(state, [0, 1, 2], (s, p) => pays(p) && engine.decideAttackVote(s, p));
+    // --- VECHE phase: on election turns, a Voevoda then a Posadnik ---
+    let electionSteps = 0;
+    while (state.election && electionSteps++ < 10) {
+      const { election } = state;
+      if (election.tied) {
+        const winner = engine.decideElectionTieWinner(state);
+        state = applyAction(state, { type: ActionTypes.DECIDE_ELECTION_TIE, winner }, election.presiding).newState;
+      } else {
+        const p = election.eligible.find((i) => election.bids[i] === null);
+        state = applyAction(state, { type: ActionTypes.BID_ELECTION, bid: bidFor(state, p) }, p).newState;
+      }
+    }
+
+    // --- then a campaign and a fortress, proposed as the AI proposes them in play
+    // (by the Voevoda and the Posadnik once there are ones) ---
+    const campaign = engine.decideCampaignProposal(state, engine.getProposers(state, 'attack'), (s, p) => pays(p) && engine.decideAttackVote(s, p));
     if (campaign) {
       state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: campaign.targetRegion, proposer: campaign.proposer }).newState;
       const votes = [0, 1, 2].map((p) => pays(p) && engine.decideAttackVote(state, p));
@@ -81,7 +103,7 @@ export function playGame(engine, options = {}) {
       state = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }).newState;
     }
 
-    const fortress = engine.decideFortressProposal(state, [0, 1, 2], (s, p) => pays(p) && engine.decideFortressVote(s, p));
+    const fortress = engine.decideFortressProposal(state, engine.getProposers(state, 'fortress'), (s, p) => pays(p) && engine.decideFortressVote(s, p));
     if (fortress) {
       const votes = [0, 1, 2].map((p) => pays(p) && engine.decideFortressVote(state, p));
       state = applyAction(state, { type: ActionTypes.INITIATE_FORTRESS, targetRegion: fortress.targetRegion, proposer: fortress.proposer }).newState;
@@ -113,6 +135,7 @@ export const summarize = (state) => ({
     expeditions: p.expeditions,
     bonusPoints: Math.round((p.bonusPoints || 0) * 1000) / 1000,
     glory: p.glory || 0,
+    prestige: p.prestige || 0,
   })),
   regions: Object.fromEntries(
     Object.entries(state.regions).map(([name, r]) => [
@@ -121,6 +144,7 @@ export const summarize = (state) => ({
     ])
   ),
   effects: state.activeEffects.map((e) => `${e.type}:${e.target}:${e.value}:${e.turnsRemaining}`),
+  offices: state.offices ? `V${state.offices.voevoda ?? '-'} P${state.offices.posadnik ?? '-'}` : null,
 });
 
 // Play one seeded game and return its turn-by-turn summary
