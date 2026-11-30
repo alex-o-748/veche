@@ -15,6 +15,7 @@ import { loadSave, restoreSave } from './store/save';
 // Import UI components
 import { MainMenu, Lobby, FactionScreen, GameMap, DiscussionPanel, HowToPlay } from './components';
 import { ElectionPanel } from './components/ElectionPanel';
+import { OfficeIcon } from './components/OfficeIcon';
 
 // Import discussion service
 import { requestDiscussion } from './services/discussion';
@@ -37,7 +38,8 @@ import {
   getProposers,
   getCastingVote,
   getVoevodaBonus,
-  getNextElectionTurn,
+  getNextElection,
+  getElectionOffice,
 
   // Actions
   ActionTypes,
@@ -626,20 +628,22 @@ const PskovGame = ({ onMenu }) => {
   };
 
   // ---- Veche: campaigns and fortresses ----
-  // Who is speaking when you propose: your faction in solo play (online, the server knows).
-  // On a shared hot-seat screen it is the office holder once there is one, else not known.
+  // Who is speaking when you propose: online, the server knows. Locally, the human seats
+  // share this screen: the office holder once there is one (if it is human), else the sole
+  // human in a solo game, else not known.
+  const humanSeats = [0, 1, 2].filter((i) => !aiPlayers[i]);
+  const isSoloGame = humanSeats.length === 1;
   const localProposer = (kind) => {
-    if (aiPlayers.some(Boolean)) return aiPlayers.findIndex((isAi) => !isAi);
     const allowed = getProposers(gameState, kind);
-    return allowed.length === 1 ? allowed[0] : null;
+    if (allowed.length === 1) return humanSeats.includes(allowed[0]) ? allowed[0] : null;
+    return isSoloGame ? humanSeats[0] : null;
   };
-  const isSoloGame = aiPlayers.some(Boolean);
   // Whether this screen may put a campaign ('attack') or fortress to the Veche
   const canPropose = (kind) => {
     const allowed = getProposers(gameState, kind);
     if (allowed.length === 3) return true;
     if (mode === 'online') return allowed.includes(playerId);
-    return isSoloGame ? allowed.includes(aiPlayers.findIndex((isAi) => !isAi)) : true;
+    return allowed.some((i) => humanSeats.includes(i));
   };
   const initiateAttack = (targetRegion) =>
     dispatch({ type: ActionTypes.INITIATE_ATTACK, targetRegion, ...(mode === 'online' ? {} : { proposer: localProposer('attack') }) });
@@ -782,7 +786,8 @@ const PskovGame = ({ onMenu }) => {
     if (gameState.phase === 'events' && gameState.currentEvent) {
       const ev = gameState.currentEvent;
       if (gameState.eventResolved) {
-        return { hint: t('action.eventDone'), label: t('action.continueToVeche'), onClick: nextPhase };
+        const office = getElectionOffice(gameState);
+        return { hint: office ? t(`offices.electionAhead.${office}`) : t('action.eventDone'), label: t('action.continueToVeche'), onClick: nextPhase };
       }
       const label =
         ev.type === 'immediate' ? t('events.applyEffect')
@@ -921,7 +926,7 @@ const PskovGame = ({ onMenu }) => {
   return (
     <div className="parchment-bg min-h-screen" style={{ '--header-h': `${headerHeight}px` }}>
 
-      <PhaseBanner turn={gameState.turn} phase={gameState.phase} hidden={isGameOver} />
+      <PhaseBanner turn={gameState.turn} phase={gameState.phase} hidden={isGameOver} election={gameState.election?.office ?? null} />
 
       {/* ===== HEADER BAR ===== */}
       <header ref={headerRef} className="game-header sticky top-0 z-30 px-3 sm:px-4 py-2">
@@ -1074,7 +1079,8 @@ const PskovGame = ({ onMenu }) => {
                       {isAi && <span className="tag-chip bg-parchment-200 text-ink-light">{t('player.ai')}</span>}
                       {isTakingTurn && <span className="tag-chip bg-parchment-600 text-white">{t('player.turn')}</span>}
                       {getOfficeOf(gameState, index) && (
-                        <span className="tag-chip bg-accent/15 text-accent border border-accent/40" title={t(`offices.powers.${getOfficeOf(gameState, index)}`)}>
+                        <span className="tag-chip bg-accent/15 text-accent border border-accent/40 inline-flex items-center gap-1" title={t(`offices.powers.${getOfficeOf(gameState, index)}`)}>
+                          <OfficeIcon office={getOfficeOf(gameState, index)} className="w-3.5 h-3.5" />
                           {t(`offices.name.${getOfficeOf(gameState, index)}`)}
                         </span>
                       )}
@@ -1883,7 +1889,7 @@ const PskovGame = ({ onMenu }) => {
           <h3 className="heading-serif text-lg mb-2">{t('game.cityAssembly')}</h3>
           <p className="text-sm text-ink-muted mb-4">{t('game.cityAssemblyDesc')}</p>
 
-          {/* Elections (standard rules): a Voevoda, then a Posadnik */}
+          {/* Elections (standard rules): the Voevoda or the Posadnik, at alternating assemblies */}
           {rules.offices && (
             <ElectionPanel
               gameState={gameState}
@@ -1894,8 +1900,11 @@ const PskovGame = ({ onMenu }) => {
               voteColumnClass={voteColumnClass}
             />
           )}
-          {rules.offices && !gameState.election && !(gameState.electionResults || []).length && getNextElectionTurn(gameState.turn + 1) && (
-            <p className="text-xs text-ink-muted mb-4">{t('offices.nextElection', { turn: getNextElectionTurn(gameState.turn + 1) })}</p>
+          {rules.offices && !gameState.election && !(gameState.electionResults || []).length && getNextElection(gameState.turn + 1) && (
+            <p className="text-xs text-ink-muted mb-4 flex items-center gap-1.5">
+              <OfficeIcon office={getNextElection(gameState.turn + 1).office} className="w-4 h-4" />
+              {t(`offices.nextElection.${getNextElection(gameState.turn + 1).office}`, { turn: getNextElection(gameState.turn + 1).turn })}
+            </p>
           )}
 
           {/* Attack Planning */}

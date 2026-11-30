@@ -16,16 +16,17 @@ Merchants and never lost. Event payments earn none.
 **Siege:** the Order can attack Pskov as soon as it holds a region next to it
 (Izborsk, Ostrov, Skrynnitsy). Before, it attacked Pskov only when it had no other target.
 
-**Offices** (`src/game/offices.js`): at the assembly of turns 3, 8, 13 and 18 the
-Veche elects a Voevoda, then a Posadnik. Each faction makes a sealed offer of coins;
-each church or monastery it owns adds 1 for free. The highest offer wins and only the
-winner pays. No faction holds both offices. The outgoing Posadnik breaks ties (at the
-first election, lots are drawn). Each term earns 2 VP of prestige, never multiplied.
+**Offices** (`src/game/offices.js`): the elections are staggered. The Veche elects a
+Voevoda at the assembly of turns 3, 8, 13 and 18, and a Posadnik at turns 6, 11 and 16.
+Each faction makes a sealed offer of coins; each church or monastery it owns adds 1 for
+free. The highest offer wins and only the winner pays. No faction holds both offices: the
+holder of the other office cannot stand. The sitting Posadnik breaks ties (before there is
+one, lots are drawn). Each term earns 2 VP of prestige, never multiplied.
 
 - **Voevoda:** alone calls campaigns; +5 strength in every battle it fights.
 - **Posadnik:** alone calls fortresses; its vote decides when an event vote is split
   three ways; breaks tied elections.
-- Before the first election anyone may propose campaigns and fortresses.
+- Before an office is first filled, anyone may do what it alone does.
 
 **Stone churches:** fire and uprisings spare churches and monasteries (losing the
 region to the Order still destroys them).

@@ -31,7 +31,7 @@ import { randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
 import {
   getProposers,
-  isElectionTurn,
+  getElectionOffice,
   startElection,
   placeElectionBid,
   decideElectionTie,
@@ -438,8 +438,9 @@ export const nextPhase = (state) => {
       fortressVotes: [null, null, null],
       election: null,
     });
-    // On an election turn the assembly first elects a Voevoda, then a Posadnik
-    if (isElectionTurn(newState)) newState = startElection(newState, 'voevoda');
+    // On an election turn the assembly first elects the office whose term is up
+    const office = getElectionOffice(newState);
+    if (office) newState = startElection(newState, office);
   }
 
   // Clear event state when leaving events phase

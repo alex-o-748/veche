@@ -1,10 +1,10 @@
 // Offices: the Voevoda (war) and the Posadnik (peace), elected by the Veche.
 //
-// Standard rules only. At the assembly of each election turn the Veche first elects a
-// Voevoda, then a Posadnik. Each faction makes a sealed offer of coins; every church or
-// monastery it owns adds to its offer for free. The highest offer wins and the winner
-// pays what it offered. No faction holds both offices: the new Voevoda cannot stand for
-// Posadnik. Ties are broken by the outgoing Posadnik; before there is one, by lots.
+// Standard rules only. The two offices are elected at different assemblies (ELECTION_TURNS).
+// Each faction makes a sealed offer of coins; every church or monastery it owns adds to its
+// offer for free. The highest offer wins and the winner pays what it offered. No faction
+// holds both offices: the holder of the other office cannot stand. Ties are broken by the
+// outgoing Posadnik; before there is one, by lots.
 //
 // Taking an office earns prestige (VP). The Voevoda alone calls campaigns and leads the
 // host (+strength in battles it fights); the Posadnik alone calls fortresses and decides
@@ -27,10 +27,20 @@ export const getOffices = (state) => ({ ...NO_OFFICES, ...(state?.offices || {})
 
 export const officesInPlay = (state) => Boolean(getRules(state).offices);
 
-export const isElectionTurn = (state) => officesInPlay(state) && ELECTION_TURNS.includes(state.turn);
+// The office this turn's assembly elects, or null
+export const getElectionOffice = (state) =>
+  (officesInPlay(state) && OFFICES.find((office) => ELECTION_TURNS[office].includes(state.turn))) || null;
 
-// The turn of the next election at or after `turn`, or null if there are none left
-export const getNextElectionTurn = (turn) => ELECTION_TURNS.find((t) => t >= turn) ?? null;
+export const isElectionTurn = (state) => getElectionOffice(state) !== null;
+
+// The next election at or after `turn`: { office, turn }, or null if there are none left
+export const getNextElection = (turn) =>
+  OFFICES.flatMap((office) => ELECTION_TURNS[office].map((t) => ({ office, turn: t })))
+    .filter((e) => e.turn >= turn)
+    .sort((a, b) => a.turn - b.turn)[0] ?? null;
+
+// The other office (no faction holds both)
+export const otherOffice = (office) => (office === 'voevoda' ? 'posadnik' : 'voevoda');
 
 // The office a faction holds, or null
 export const getOfficeOf = (state, playerIndex) => {
@@ -65,11 +75,11 @@ export const getCastingVote = (state, votes) => {
 // ---- Elections ----
 
 // Open the election for one office.
-// presiding: the outgoing Posadnik, who breaks ties (null at the first election).
-// The Posadnik election is closed to the faction just made Voevoda.
+// presiding: the sitting Posadnik, who breaks ties (null before the first is elected).
+// The election is closed to the faction holding the other office.
 export const startElection = (state, office, presiding = getOffices(state).posadnik) => {
-  const voevoda = getOffices(state).voevoda;
-  const eligible = office === 'posadnik' ? [0, 1, 2].filter((p) => p !== voevoda) : [0, 1, 2];
+  const barred = getOffices(state)[otherOffice(office)];
+  const eligible = [0, 1, 2].filter((p) => p !== barred);
   return {
     ...state,
     election: { office, eligible, bids: [null, null, null], presiding, tied: null },
@@ -88,7 +98,7 @@ export const getElectionOffers = (state) => {
 // Everyone who may stand has made an offer
 export const allOffersIn = (election) => Boolean(election) && election.eligible.every((p) => election.bids[p] !== null);
 
-// Install the winner, collect its offer, and move to the next office (or close the election)
+// Install the winner, collect its offer, and close the election
 const declareWinner = (state, winner, decidedBy) => {
   const { election } = state;
   const paid = election.bids[winner];
@@ -102,7 +112,7 @@ const declareWinner = (state, winner, decidedBy) => {
     tied: election.tied || null,
     decidedBy, // null: highest offer; 'posadnik': the Posadnik broke a tie; 'lots': lots were drawn
   };
-  const next = {
+  return {
     ...state,
     offices: { ...getOffices(state), [election.office]: winner },
     players: state.players.map((player, i) =>
@@ -113,7 +123,6 @@ const declareWinner = (state, winner, decidedBy) => {
     electionResults: [...(state.electionResults || []), result],
     election: null,
   };
-  return election.office === 'voevoda' ? startElection(next, 'posadnik', election.presiding) : next;
 };
 
 // Once all offers are in: the highest wins; a tie waits for the Posadnik, or lots are drawn

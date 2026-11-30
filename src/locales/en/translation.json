@@ -499,7 +499,7 @@
     "helpButton": "?",
     "goal4": "Glory: every coin you pay toward a defence or campaign that wins, or a fortress that gets built, earns 1 VP",
     "officesTitle": "Offices and churches",
-    "office1": "At the assembly of turns 3, 8, 13 and 18 the Veche elects a Voevoda, then a Posadnik. Each faction makes a sealed offer of coins; the highest offer wins and pays it. Taking an office earns 2 VP. No faction holds both.",
+    "office1": "The Veche elects a Voevoda at the assembly of turns 3, 8, 13 and 18, and a Posadnik at turns 6, 11 and 16. Each faction makes a sealed offer of coins; the highest offer wins and pays it. Taking an office earns 2 VP. No faction holds both.",
     "office2": "Voevoda — commands in war: only the Voevoda calls campaigns, and it adds +5 strength to every battle it fights in",
     "office3": "Posadnik — governs in peace: only the Posadnik calls fortresses; when an event vote splits three ways, its choice carries; it breaks tied elections",
     "office4": "Churches and monasteries are stone: fire and riots spare them. Each one adds 1 to your offer in every election, without costing coins"
@@ -642,9 +642,12 @@
       "posadnik": "Electing the Posadnik"
     },
     "electionRules": "Offers are sealed. Each church or monastery adds 1 to its owner's offer for free. The highest offer wins, pays what it offered, and gains {{prestige}} VP of prestige. No faction holds both offices.",
-    "tieRulePosadnik": "Ties: the outgoing Posadnik ({{faction}}) decides.",
+    "tieRulePosadnik": "Ties: the Posadnik ({{faction}}) decides.",
     "tieRuleLots": "Ties: lots are drawn (there is no Posadnik yet).",
-    "cannotStand": "Holds the Voevoda's office and cannot stand.",
+    "cannotStand": {
+      "voevoda": "Is the Voevoda, so cannot stand.",
+      "posadnik": "Is the Posadnik, so cannot stand."
+    },
     "churchInfluence": "Churches: +{{count}} to the offer",
     "offerMade": "Offer made",
     "offerWas": "Offer: {{offer}}",
@@ -660,7 +663,10 @@
     "tied": "{{factions}} are tied. The Posadnik ({{posadnik}}) decides.",
     "giveTo": "Give it to the {{faction}}",
     "posadnikDeciding": "The Posadnik is deciding…",
-    "nextElection": "Next elections: the assembly of turn {{turn}}.",
+    "nextElection": {
+      "voevoda": "Next election: the Voevoda, at the assembly of turn {{turn}}.",
+      "posadnik": "Next election: the Posadnik, at the assembly of turn {{turn}}."
+    },
     "youCallCampaigns": "You are the Voevoda: you call the campaigns.",
     "voevodaCallsCampaigns": "Only the Voevoda — the {{faction}} — can call a campaign.",
     "youCallFortresses": "You are the Posadnik: you call the fortresses.",
@@ -669,6 +675,20 @@
     "castingVote": "The vote is split three ways: the Posadnik ({{faction}}) decides.",
     "vpPrestige": "Prestige: {{count}} VP",
     "religiousBuildingInfo": "+2 VP, no income, +1 in elections, fireproof",
-    "actionElection": "The Veche is electing its leaders. Make your offer above."
+    "actionElection": "The Veche is electing. Make your offer above.",
+    "herald": {
+      "voevoda": "The Veche elects a Voevoda",
+      "posadnik": "The Veche elects a Posadnik"
+    },
+    "termUntil": "Term: until the assembly of turn {{turn}}.",
+    "termToEnd": "Term: to the end of the game.",
+    "electionAhead": {
+      "voevoda": "The council has decided. Next, the Veche elects a Voevoda.",
+      "posadnik": "The council has decided. Next, the Veche elects a Posadnik."
+    },
+    "bannerSub": {
+      "voevoda": "Election of the Voevoda",
+      "posadnik": "Election of the Posadnik"
+    }
   }
 }
