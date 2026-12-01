@@ -55,7 +55,7 @@ export const EQUIPMENT_COSTS = {
 
 // Expedition constants
 export const EXPEDITION_COST = 1;
-export const EXPEDITION_MAX_PER_GAME = 2;
+export const EXPEDITION_MAX_PER_GAME = 3;
 export const EXPEDITION_PROFIT = 3;
 export const EXPEDITION_WINDFALL = 6;
 

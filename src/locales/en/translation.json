@@ -191,7 +191,7 @@
     "expeditionTitle": "Overseas Expedition (Merchants only):",
     "sendExpedition": "Send Expedition (1○)",
     "expeditionSent": "Expedition sent this turn",
-    "expeditionMaxReached": "No more expeditions available (2/2)",
+    "expeditionMaxReached": "No more expeditions available ({{max}}/{{max}})",
     "expeditionInfo": "Sent: {{sent}}/{{max}} · Risk the seas for profit!",
     "expeditionLoss": "The ship was lost at sea! Your investment is gone. (-1○)",
     "expeditionProfit": "The expedition returned with goods! (+2○ net profit)",
@@ -395,7 +395,7 @@
       "name": "Relics Found",
       "description": "Holy relics have been discovered. Are they genuine or deception?",
       "build_temple": "Build a church",
-      "build_temple_cost": "All: -3○",
+      "build_temple_cost": "3○ shared",
       "build_temple_effect": "All: +5 str/3 turns",
       "deception": "It's all deception",
       "deception_effect": "All: -5 str/3 turns"

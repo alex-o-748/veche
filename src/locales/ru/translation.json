@@ -191,7 +191,7 @@
     "expeditionTitle": "Заморская экспедиция (только Купцы):",
     "sendExpedition": "Отправить экспедицию (1○)",
     "expeditionSent": "Экспедиция отправлена в этот ход",
-    "expeditionMaxReached": "Экспедиции исчерпаны (2/2)",
+    "expeditionMaxReached": "Экспедиции исчерпаны ({{max}}/{{max}})",
     "expeditionInfo": "Отправлено: {{sent}}/{{max}} · Рискните ради прибыли!",
     "expeditionLoss": "Корабль погиб в море! Вложение потеряно. (-1○)",
     "expeditionProfit": "Экспедиция вернулась с товарами! (+2○ чистая прибыль)",
@@ -397,7 +397,7 @@
       "name": "Найдены мощи",
       "description": "Обнаружены святые мощи. Настоящие они или обман?",
       "build_temple": "Построить церковь",
-      "build_temple_cost": "Все: -3○",
+      "build_temple_cost": "3○ на всех",
       "build_temple_effect": "Все: +5 силы/3 хода",
       "deception": "Это всё обман",
       "deception_effect": "Все: -5 силы/3 хода"

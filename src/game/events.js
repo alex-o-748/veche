@@ -319,18 +319,19 @@ export const eventDeck = [
     description: 'Holy relics have been discovered. Are they genuine or deception?',
     type: 'voting',
     options: [
-      { id: 'build_temple', name: 'Build a church', requiresMinMoney: 1, costText: 'All: -3○', effectText: 'All: +5 str/3 turns' },
+      { id: 'build_temple', name: 'Build a church', requiresMinMoney: 1, costText: '3○ split', effectText: 'All: +5 str/3 turns' },
       { id: 'deception', name: "It's all deception", effectText: 'All: -5 str/3 turns' },
     ],
     effects: {
-      build_temple: (state) =>
-        done(
-          withEffects(
-            { ...state, players: state.players.map((player) => ({ ...player, money: Math.max(0, player.money - 3) })) },
-            createEffect('strength_bonus', 'all', 5, 3, 'Holy relics morale boost')
-          ),
+      // The church costs 3 in all, shared by those who voted for it
+      build_temple: (state, votes) => {
+        const newPlayers = payShared(state, votes, 'build_temple', 3);
+        if (!newPlayers) return findCard('relics_found').effects.deception(state);
+        return done(
+          withEffects({ ...state, players: newPlayers }, createEffect('strength_bonus', 'all', 5, 3, 'Holy relics morale boost')),
           'battle.relicsChurchBuilt'
-        ),
+        );
+      },
       deception: (state) =>
         done(
           withEffects(state, createEffect('strength_penalty', 'all', -5, 3, 'Religious cynicism penalty')),

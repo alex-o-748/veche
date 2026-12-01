@@ -424,3 +424,11 @@ test('old classic saves stay classic: no offices, no stone churches', () => {
   assert.equal(getRules(old).offices, false);
   assert.equal(getRules(old).stoneChurches, false);
 });
+
+test('the relics church costs 3 in all, shared by those who voted for it', () => {
+  const card = eventDeck.find((e) => e.id === 'relics_found');
+  const state = giveMoney(createInitialGameState(), [3, 3, 3]);
+  const after = resolveEvent(card, state, ['build_temple', 'build_temple', 'deception']);
+  assert.deepEqual(after.players.map((p) => p.money), [1.5, 1.5, 3]);
+  assert.equal(after.lastOutcome.key, 'battle.relicsChurchBuilt');
+});

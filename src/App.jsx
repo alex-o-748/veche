@@ -1358,7 +1358,7 @@ const PskovGame = ({ onMenu }) => {
                       {gameState.constructionActions[activePlayerIndex].expedition
                         ? t('game.expeditionSent')
                         : activePlayer.expeditions >= EXPEDITION_MAX_PER_GAME
-                        ? t('game.expeditionMaxReached')
+                        ? t('game.expeditionMaxReached', { max: EXPEDITION_MAX_PER_GAME })
                         : t('game.expeditionInfo', { sent: activePlayer.expeditions, max: EXPEDITION_MAX_PER_GAME })}
                     </div>
                   </div>
