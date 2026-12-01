@@ -55,7 +55,7 @@ export const EQUIPMENT_COSTS = {
 
 // Expedition constants
 export const EXPEDITION_COST = 1;
-export const EXPEDITION_MAX_PER_GAME = 2;
+export const EXPEDITION_MAX_PER_GAME = 3;
 export const EXPEDITION_PROFIT = 3;
 export const EXPEDITION_WINDFALL = 6;
 
@@ -94,8 +94,12 @@ export const setTuning = ({ gloryPerCoin, merchantVpMultiplier } = {}) => {
 };
 
 // Offices: the Veche elects a Voevoda (war) and a Posadnik (peace) at the assembly of these turns.
-// Each term runs until the next election. Before the first, anyone may propose campaigns and fortresses.
-export const ELECTION_TURNS = [3, 8, 13, 18];
+// The two are staggered, so no assembly holds both. Each term runs until that office's next
+// election. Before an office is first filled, anyone may do what it alone does.
+export const ELECTION_TURNS = {
+  voevoda: [3, 8, 13, 18],
+  posadnik: [6, 11, 16],
+};
 // VP for taking an office. Never multiplied for Merchants.
 export const PRESTIGE_PER_TERM = 2;
 // Every church or monastery adds this much to its owner's offer in an election

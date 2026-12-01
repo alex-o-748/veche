@@ -287,9 +287,9 @@ test('seeded games replay identically', () => {
 
 // ---- Offices: the Voevoda and the Posadnik ----
 
-// The Veche of an election turn, with money in hand
-const electionVeche = (money = [5, 5, 5], overrides = {}) => {
-  let state = { ...giveMoney(createInitialGameState(), money), turn: ELECTION_TURNS[0], phase: 'events', ...overrides };
+// The Veche of an election turn (the Voevoda's first, unless another office is named), with money in hand
+const electionVeche = (money = [5, 5, 5], overrides = {}, office = 'voevoda') => {
+  let state = { ...giveMoney(createInitialGameState(), money), turn: ELECTION_TURNS[office][0], phase: 'events', ...overrides };
   state = nextPhase(state); // → veche: the election opens
   return state;
 };
@@ -303,6 +303,10 @@ test('an election turn opens the Veche with the Voevoda election; proposals wait
   assert.ok(applyAction(state, { type: ActionTypes.NEXT_PHASE }).error);
   // Other turns have no election, and classic rules none at all
   assert.equal(nextPhase({ ...createInitialGameState(), turn: 4, phase: 'events' }).election, null);
+  // The Posadnik is elected at assemblies of its own
+  assert.equal(nextPhase({ ...createInitialGameState(), turn: ELECTION_TURNS.posadnik[0], phase: 'events' }).election.office, 'posadnik');
+  const all = [...ELECTION_TURNS.voevoda, ...ELECTION_TURNS.posadnik];
+  assert.equal(new Set(all).size, all.length, 'no assembly elects both offices');
   assert.equal(nextPhase({ ...createInitialGameState({ ruleset: 'classic' }), turn: 3, phase: 'events' }).election, null);
 });
 
@@ -316,7 +320,11 @@ test('the highest offer wins and only the winner pays; churches add to an offer'
   assert.deepEqual(state.players.map((p) => p.money), [5, 5, 3]);
   assert.equal(state.players[2].prestige, 2);
   assert.deepEqual(state.electionResults[0].offers, [3, 1, 4]);
-  // Then the Posadnik, without the new Voevoda
+  assert.equal(state.election, null); // one office per assembly
+});
+
+test('the Posadnik election is closed to the Voevoda, and the Voevoda\'s to the Posadnik', () => {
+  let state = electionVeche([5, 5, 5], { offices: { voevoda: 2, posadnik: null } }, 'posadnik');
   assert.equal(state.election.office, 'posadnik');
   assert.deepEqual(state.election.eligible, [0, 1]);
   assert.ok(bid(state, 2, 1).error);
@@ -325,6 +333,9 @@ test('the highest offer wins and only the winner pays; churches add to an offer'
   assert.deepEqual(state.offices, { voevoda: 2, posadnik: 1 });
   assert.equal(state.election, null);
   assert.equal(calculateVictoryPoints(state.players[1], getRules(state)), 2);
+
+  const next = electionVeche([5, 5, 5], { offices: { voevoda: 2, posadnik: 1 } });
+  assert.deepEqual(next.election.eligible, [0, 2]);
 });
 
 test('offers must be whole coins the faction has', () => {
@@ -338,8 +349,8 @@ test('offers must be whole coins the faction has', () => {
 test('the outgoing Posadnik breaks a tie; at the first election lots are drawn', () => {
   // A sitting Posadnik (Merchants) decides
   let state = electionVeche([3, 3, 3], { offices: { voevoda: 0, posadnik: 1 } });
+  assert.ok(bid(state, 1, 0).error); // the Posadnik cannot stand for Voevoda
   state = bid(state, 0, 2).newState;
-  state = bid(state, 1, 0).newState;
   state = bid(state, 2, 2).newState;
   assert.deepEqual(state.election.tied, [0, 2]);
   assert.ok(applyAction(state, { type: ActionTypes.DECIDE_ELECTION_TIE, winner: 2 }, 0).error); // not the Posadnik
@@ -412,4 +423,12 @@ test('old classic saves stay classic: no offices, no stone churches', () => {
   const old = { ...createInitialGameState({ ruleset: 'classic' }), rules: { glory: false, siege: false, merchantVpMultiplier: 0.5 } };
   assert.equal(getRules(old).offices, false);
   assert.equal(getRules(old).stoneChurches, false);
+});
+
+test('the relics church costs 3 in all, shared by those who voted for it', () => {
+  const card = eventDeck.find((e) => e.id === 'relics_found');
+  const state = giveMoney(createInitialGameState(), [3, 3, 3]);
+  const after = resolveEvent(card, state, ['build_temple', 'build_temple', 'deception']);
+  assert.deepEqual(after.players.map((p) => p.money), [1.5, 1.5, 3]);
+  assert.equal(after.lastOutcome.key, 'battle.relicsChurchBuilt');
 });

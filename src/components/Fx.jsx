@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { OfficeIcon } from './OfficeIcon';
 
 /**
  * Small "game feel" pieces: animated numbers, floating change markers and
@@ -86,8 +87,9 @@ export const DeltaChips = ({ value, render, className = '', epoch = 0 }) => {
 /**
  * A ribbon across the screen announcing a new turn or phase.
  * Shown for a moment whenever `turn` or `phase` changes; never blocks clicks.
+ * election: the office this assembly elects, if any: the Veche's banner announces it.
  */
-export const PhaseBanner = ({ turn, phase, hidden }) => {
+export const PhaseBanner = ({ turn, phase, hidden, election = null }) => {
   const { t } = useTranslation();
   const [banner, setBanner] = useState(null);
   const lastRef = useRef(null);
@@ -98,9 +100,11 @@ export const PhaseBanner = ({ turn, phase, hidden }) => {
     const key = `${turn}-${phase}`;
     if (lastRef.current === key) return undefined;
     lastRef.current = key;
-    setBanner({ key, turn, phase });
-    const timer = setTimeout(() => setBanner(null), 1700);
+    const office = phase === 'veche' ? election : null;
+    setBanner({ key, turn, phase, office });
+    const timer = setTimeout(() => setBanner(null), office ? 2600 : 1700);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, phase, hidden]);
 
   if (!banner) return null;
@@ -109,13 +113,17 @@ export const PhaseBanner = ({ turn, phase, hidden }) => {
     : t(`phases.${banner.phase}`);
   const subtitle = banner.phase === 'construction'
     ? t('phases.construction')
+    : banner.office ? t(`offices.bannerSub.${banner.office}`)
     : banner.phase === 'events' ? t('banner.eventsSub') : t('banner.vecheSub');
 
   return (
     <div className="fixed inset-x-0 top-[38%] z-40 flex justify-center pointer-events-none" role="status" aria-live="polite">
-      <div key={banner.key} className="phase-banner">
+      <div key={banner.key} className={`phase-banner ${banner.office ? 'phase-banner-long' : ''}`}>
         <div className="font-display text-3xl sm:text-4xl font-bold tracking-wide text-[#f3e3b5]">{title}</div>
-        <div className="font-display text-sm sm:text-base tracking-[0.2em] text-[#d9bf7a]">{subtitle}</div>
+        <div className="font-display text-sm sm:text-base tracking-[0.2em] text-[#d9bf7a] flex items-center justify-center gap-2">
+          {banner.office && <OfficeIcon office={banner.office} className="w-7 h-7" />}
+          {subtitle}
+        </div>
       </div>
     </div>
   );
