@@ -456,6 +456,10 @@
       "description": "The Teutonic Order launches a strong attack. Who will contribute to the defense?",
       "question": "Each faction that funds the defense pays 1○."
     },
+    "fur_auction": {
+      "name": "Grand Fur Auction",
+      "description": "Hunters have returned from the northern forests with a magnificent haul of furs — sable, marten, and fox pelts of the finest quality. A grand auction is held in the Pskov marketplace. The highest bidder wins the furs and gains lasting prestige!"
+    },
     "plague": {
       "name": "Plague",
       "description": "A plague spreads through the city. How will you respond?",
