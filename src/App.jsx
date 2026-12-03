@@ -160,6 +160,10 @@ const PskovGame = ({ onMenu }) => {
     'Heretical discord': 'heresy',
     'Mild plague effects despite isolation': 'mildPlague',
     'Severe plague weakens population': 'severePlague',
+    'Squirrel fur trade boost': 'squirrelFurTrade',
+    'Commoners outraged by squirrel slaughter': 'squirrelOutrage',
+    'Less fur trade due to squirrel friendship': 'squirrelFriendshipIncome',
+    'Giant squirrels help find paths and bring nuts': 'squirrelHelpers',
   };
   const getEffectDescription = (effect) => {
     const key = EFFECT_KEYS[effect.description];
