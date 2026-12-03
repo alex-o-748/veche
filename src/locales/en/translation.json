@@ -564,7 +564,11 @@
     "famine": "Famine weakens the commoners",
     "heresy": "Heretical discord",
     "mildPlague": "Plague (contained)",
-    "severePlague": "Plague (unchecked)"
+    "severePlague": "Plague (unchecked)",
+    "squirrelFurTrade": "Booming squirrel fur trade",
+    "squirrelOutrage": "Commoners outraged by squirrel slaughter",
+    "squirrelFriendshipIncome": "Less fur trade due to squirrel friendship",
+    "squirrelHelpers": "Giant squirrels show paths and bring nuts"
   },
   "regionsIn": {
     "pskov": "Pskov",
