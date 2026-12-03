@@ -3,7 +3,7 @@
 // playGame(engine, options) plays one all-AI game through a rules engine module
 // (src/game, or the worker's bundle of it) and returns the final state.
 //
-// options.ruleset   'standard' | 'classic'
+// options.ruleset   a rules version id (RULE_VERSIONS in src/game/state.js), drafts included; the latest when missing
 // options.policies  { [faction]: 'default' | 'never_pay' | 'defence_only' | 'never_bid' | 'all_in' }
 //   never_pay     pays for nothing shared: no defence, campaign, fortress, event costs or bids
 //   defence_only  funds defences against the Order, nothing else shared

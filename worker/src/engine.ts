@@ -47,8 +47,15 @@ export interface ActionResult {
 
 export const FACTIONS: readonly string[] = rules.FACTIONS;
 
+/** The rules version new games use (see RULE_VERSIONS in src/game/state.js). */
+export const LATEST_RULES: string = rules.LATEST_RULES;
+
+/** May players start a game under this rules version? (known and not a draft) */
+export const isPlayableRuleVersion: (id: string) => boolean = rules.isPlayableRuleVersion;
+
 export const createInitialGameState: (options?: {
-  ruleset?: 'standard' | 'classic';
+  /** A rules version id; the latest when missing or unknown */
+  ruleset?: string;
   simultaneousConstruction?: boolean;
 }) => GameState = rules.createInitialGameState;
 

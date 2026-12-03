@@ -4,17 +4,19 @@
 // and reports win rates & stats.
 //
 // Usage:
-//   node simulate.js                         # 1000 games, standard rules (Glory + siege)
+//   node simulate.js                         # 1000 games under the latest rules
 //   node simulate.js 3000                    # 3000 games
-//   node simulate.js 3000 --classic          # the rules without Glory and the siege
+//   node simulate.js 3000 --rules=classic    # another rules version (RULE_VERSIONS), drafts included
+//   node simulate.js 3000 --classic          # short for --rules=classic
 //   node simulate.js 3000 --never-pay=Merchants      # one faction pays for nothing shared
 //   node simulate.js 3000 --defence-only=Merchants   # one faction funds only defences
 //   node simulate.js 3000 --never-bid=Nobles         # one faction never bids for an office
 //   node simulate.js 3000 --all-in=Merchants         # one faction bids every coin for every office
 //   node simulate.js 3000 --merchant-vp=0.6          # try another Merchant VP multiplier
 //   node simulate.js 3000 --glory=0.5                # try another Glory per coin
-//   node simulate.js --check                 # replay the seeded games, compare to the snapshot
-//   node simulate.js --record                # re-record the snapshot (after an intended rule change)
+//   node simulate.js --check                 # replay every version's seeded games, compare to the snapshot
+//   node simulate.js --record                # record the games of drafts and new versions (published ones stay)
+//   node simulate.js --record --force        # re-record every version (a change that is not a rule change)
 //   node simulate.js --check --engine=path/to/bundle.mjs  # check another build of the engine
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -36,44 +38,147 @@ const engineModule = await import(pathToFileURL(enginePath).href);
 const engine = { ...(engineModule.engine || engineModule) };
 
 // ---------------------------------------------------------------------------
-// Snapshot check: seeded games must replay exactly as recorded
+// Snapshot check: seeded games of every rules version must replay exactly as recorded
 // ---------------------------------------------------------------------------
+//
+// A published version never changes (see RULE_VERSIONS in src/game/state.js), so once its
+// games are recorded they are frozen: --record writes only the games of drafts and of
+// versions that have none yet, and refuses to rewrite a published version's. If no rule
+// changed but the games did all the same (an AI fix, say), --record --force rewrites them.
+// The file marks the games recorded for a draft; they lose the mark, and are frozen, at the
+// first --record after the version is published.
 
 const SNAPSHOT_FILE = path.join(here, 'scripts/snapshot.json');
-const SNAPSHOT_GAMES = [
-  { seed: 1, ruleset: 'standard' },
-  { seed: 2, ruleset: 'standard' },
-  { seed: 3, ruleset: 'classic' },
-];
+// The seeds each version replays (and any others the file has for it);
+// a version not listed here replays DEFAULT_SNAPSHOT_SEEDS
+const SNAPSHOT_SEEDS = { classic: [3] };
+const DEFAULT_SNAPSHOT_SEEDS = [1, 2];
+
+// Older engine builds have no version list, only the rule sets
+const ruleVersions = engine.RULE_VERSIONS || Object.keys(engine.RULESETS).map((id) => ({ id }));
+const findVersion = (id) => ruleVersions.find((version) => version.id === id);
 
 if (flag('check') || flag('record')) {
-  const records = SNAPSHOT_GAMES.map(({ seed, ruleset }) => seededGameRecord(engine, seed, { ruleset }));
+  const recording = Boolean(flag('record'));
+  const force = recording && Boolean(flag('force'));
+  const relFile = path.relative(process.cwd(), SNAPSHOT_FILE);
+  const key = (game) => `${game.ruleset}:${game.seed}`;
+  const label = (game) => `${game.ruleset}, seed ${game.seed}`;
+  // What a replay must reproduce (the draft mark is the file's own)
+  const same = (a, b) =>
+    JSON.stringify([a.seed, a.ruleset, a.turns, a.result]) === JSON.stringify([b.seed, b.ruleset, b.turns, b.result]);
 
-  if (flag('record')) {
-    writeFileSync(SNAPSHOT_FILE, JSON.stringify(records, null, 1) + '\n');
-    console.log(`Recorded ${records.length} seeded games to ${path.relative(process.cwd(), SNAPSHOT_FILE)}`);
-    process.exit(0);
-  }
-
-  const expected = JSON.parse(readFileSync(SNAPSHOT_FILE, 'utf8'));
-  let failed = false;
-  records.forEach((record, i) => {
-    const want = expected[i];
-    const label = `seed ${record.seed} (${record.ruleset})`;
-    if (JSON.stringify(record) === JSON.stringify(want)) {
-      console.log(`ok    ${label}: ${record.result.winner} wins after ${record.turns.length} turns`);
-      return;
+  let recorded = [];
+  try {
+    recorded = JSON.parse(readFileSync(SNAPSHOT_FILE, 'utf8'));
+  } catch (e) {
+    if (!recording) {
+      console.error(`Cannot read ${relFile} (${e.message}). Record the games with \`node simulate.js --record\`.`);
+      process.exit(1);
     }
-    failed = true;
-    const turn = record.turns.findIndex((t, n) => JSON.stringify(t) !== JSON.stringify(want?.turns?.[n]));
-    console.log(`FAIL  ${label}: differs from the snapshot${turn >= 0 ? ` at turn ${turn + 1}` : ' in the result'}`);
+  }
+  const recordedByKey = new Map(recorded.map((r) => [key(r), r]));
+
+  // Every version's games, newest version first
+  const games = [...ruleVersions].reverse().flatMap((version) => {
+    const seeds = new Set(SNAPSHOT_SEEDS[version.id] || DEFAULT_SNAPSHOT_SEEDS);
+    recorded.filter((r) => r.ruleset === version.id).forEach((r) => seeds.add(r.seed));
+    return [...seeds].sort((a, b) => a - b).map((seed) => ({ seed, ruleset: version.id, draft: Boolean(version.draft) }));
+  });
+
+  const out = [];
+  // Why the check fails, or why recording refused (a list of games each)
+  const failed = { published: [], draft: [], missing: [], unfrozen: [], removed: [] };
+
+  for (const game of games) {
+    const record = seededGameRecord(engine, game.seed, { ruleset: game.ruleset });
+    const want = recordedByKey.get(key(game));
+    const frozen = Boolean(want && !want.draft);
+    // A draft's games stay marked until the version is published (or --force rewrites them)
+    const marked = game.draft && (!frozen || force) ? { ...record, draft: true } : record;
+
+    if (!want) {
+      out.push(marked);
+      if (!recording) failed.missing.push(game);
+      console.log(`${recording ? 'new  ' : 'FAIL '} ${label(game)}: no recorded game${recording ? '; recorded' : ''}`);
+      continue;
+    }
+
+    if (same(record, want)) {
+      if (want.draft && !game.draft) {
+        // The version was published since its games were recorded: recording freezes them
+        out.push(record);
+        if (!recording) failed.unfrozen.push(game);
+        console.log(`${recording ? 'ok   ' : 'FAIL '} ${label(game)}: published, ${recording ? 'now frozen' : 'but recorded as a draft'}`);
+      } else {
+        out.push(force ? marked : want);
+        console.log(`ok    ${label(game)}: ${record.result.winner} wins after ${record.turns.length} turns`);
+      }
+      continue;
+    }
+
+    const turn = record.turns.findIndex((t, n) => JSON.stringify(t) !== JSON.stringify(want.turns?.[n]));
+    const where = turn >= 0 ? ` at turn ${turn + 1}` : ' in the result';
+    if (recording && (!frozen || force)) {
+      out.push(marked);
+      console.log(`new   ${label(game)}: re-recorded (it differed${where})`);
+      continue;
+    }
+    out.push(want);
+    (frozen ? failed.published : failed.draft).push(game);
+    console.log(`FAIL  ${label(game)}: differs from the snapshot${where}${frozen ? ', and this version is published' : ''}`);
     if (turn >= 0) {
-      console.log('  expected:', JSON.stringify(want?.turns?.[turn]));
+      console.log('  expected:', JSON.stringify(want.turns?.[turn]));
       console.log('  actual:  ', JSON.stringify(record.turns[turn]));
     }
-  });
-  if (failed) {
-    console.log('\nThe rules changed. If that was intended, run `node simulate.js --record`.');
+  }
+
+  // Games of versions the engine no longer has: a draft may go, a published version may not
+  for (const want of recorded) {
+    if (findVersion(want.ruleset)) continue;
+    if (want.draft) {
+      if (!recording) out.push(want);
+      console.log(`${recording ? 'gone ' : 'note '} ${label(want)}: the draft is no longer in RULE_VERSIONS${recording ? '' : ' (--record drops its games)'}`);
+      continue;
+    }
+    if (force) {
+      console.log(`gone  ${label(want)}: dropped`);
+      continue;
+    }
+    out.push(want);
+    failed.removed.push(want);
+    console.log(`FAIL  ${label(want)}: the published version "${want.ruleset}" is no longer in RULE_VERSIONS`);
+  }
+
+  if (recording) {
+    const changed = JSON.stringify(out) !== JSON.stringify(recorded);
+    if (changed) writeFileSync(SNAPSHOT_FILE, JSON.stringify(out, null, 1) + '\n');
+    console.log(`\n${changed ? 'Updated' : 'No change to'} ${relFile}.`);
+  }
+
+  const messages = [];
+  if (failed.published.length) {
+    messages.push(
+      'A published version of the rules plays differently. Players can still choose it and saved games use it, so it\n' +
+        'must not change: make the change a new version in RULE_VERSIONS (src/game/state.js), a draft until it is\n' +
+        'ready, and gate the code on its rules (getRules(state)). If no rule changed and the games changed all the same\n' +
+        '(an AI fix, say), re-record every version with `node simulate.js --record --force`.'
+    );
+  }
+  if (failed.removed.length) {
+    messages.push(
+      'A published version was removed from RULE_VERSIONS. Saved games and online rooms may still use it, so keep it.\n' +
+        'If it really must go, drop its games with `node simulate.js --record --force`.'
+    );
+  }
+  if (failed.draft.length || failed.missing.length || failed.unfrozen.length) {
+    messages.push(
+      'A draft version plays differently, a version has no recorded games yet, or a version was published since its\n' +
+        'games were recorded. If that is intended, run `node simulate.js --record`.'
+    );
+  }
+  if (messages.length) {
+    console.log('\n' + messages.join('\n\n'));
     process.exit(1);
   }
   process.exit(0);
@@ -84,7 +189,12 @@ if (flag('check') || flag('record')) {
 // ---------------------------------------------------------------------------
 
 const NUM_GAMES = parseInt(args.find((a) => /^\d+$/.test(a)), 10) || 1000;
-const ruleset = flag('classic') ? 'classic' : 'standard';
+// The rules version to play: --rules=<id> (drafts too), --classic for short; the latest by default
+const ruleset = flag('classic') ? 'classic' : typeof flag('rules') === 'string' ? flag('rules') : engine.LATEST_RULES || 'standard';
+if (!findVersion(ruleset)) {
+  console.error(`Unknown rules version "${ruleset}". Versions: ${ruleVersions.map((v) => v.id + (v.draft ? ' (draft)' : '')).join(', ')}`);
+  process.exit(1);
+}
 const policies = {};
 if (flag('never-pay')) policies[flag('never-pay')] = 'never_pay';
 if (flag('defence-only')) policies[flag('defence-only')] = 'defence_only';
@@ -132,7 +242,7 @@ const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
 const pct = (n) => ((n / NUM_GAMES) * 100).toFixed(1) + '%';
 
 const setup = [
-  ruleset,
+  `rules: ${ruleset}${findVersion(ruleset).draft ? ' (draft)' : ''}`,
   ...Object.entries(policies).map(([f, p]) => `${f}: ${p.replace('_', ' ')}`),
   flag('merchant-vp') && `merchant VP ×${flag('merchant-vp')}`,
   flag('glory') && `glory ${flag('glory')}/coin`,

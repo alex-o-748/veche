@@ -1,6 +1,7 @@
 // Rules engine tests: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   ActionTypes,
   applyAction,
@@ -21,6 +22,12 @@ import {
   calculateTotalStrength,
   getProposers,
   ELECTION_TURNS,
+  RULE_VERSIONS,
+  RULESETS,
+  PLAYABLE_RULE_VERSIONS,
+  LATEST_RULES,
+  resolveRuleVersion,
+  isPlayableRuleVersion,
 } from '../src/game/index.js';
 
 const attackCard = eventDeck.find((e) => e.id === 'order_attack_100');
@@ -431,4 +438,75 @@ test('the relics church costs 3 in all, shared by those who voted for it', () =>
   const after = resolveEvent(card, state, ['build_temple', 'build_temple', 'deception']);
   assert.deepEqual(after.players.map((p) => p.money), [1.5, 1.5, 3]);
   assert.equal(after.lastOutcome.key, 'battle.relicsChurchBuilt');
+});
+
+// ---- Rule versions ----
+
+// A frozen copy of every published version's rules: a published version never changes.
+// Publishing a version means adding its rules here; changing the rules means a new version.
+const PUBLISHED_RULES = {
+  classic: { glory: false, siege: false, offices: false, stoneChurches: false, merchantVpMultiplier: 0.5 },
+  standard: { glory: true, siege: true, offices: true, stoneChurches: true, merchantVpMultiplier: 0.65 },
+};
+
+test('published rule versions keep their rules', () => {
+  for (const version of RULE_VERSIONS.filter((v) => !v.draft)) {
+    assert.ok(PUBLISHED_RULES[version.id], `"${version.id}" is published: add its rules to PUBLISHED_RULES`);
+    assert.deepEqual(version.rules, PUBLISHED_RULES[version.id], `the rules of the published version "${version.id}" changed`);
+  }
+  // A published version stays: saved games and online rooms may use it
+  for (const id of Object.keys(PUBLISHED_RULES)) {
+    assert.ok(RULE_VERSIONS.some((v) => v.id === id && !v.draft), `the published version "${id}" is gone`);
+  }
+});
+
+test('rule versions have unique ids; new games use the newest one players can choose', () => {
+  const ids = RULE_VERSIONS.map((v) => v.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const published = RULE_VERSIONS.filter((v) => !v.draft);
+  assert.deepEqual(PLAYABLE_RULE_VERSIONS.map((v) => v.id), published.map((v) => v.id).reverse());
+  assert.equal(LATEST_RULES, published[published.length - 1].id);
+  assert.equal(createInitialGameState().ruleset, LATEST_RULES);
+});
+
+test('a game is played under the version it was started with; an unknown id gets the latest', () => {
+  for (const version of RULE_VERSIONS) {
+    const state = createInitialGameState({ ruleset: version.id });
+    assert.equal(state.ruleset, version.id);
+    assert.deepEqual(getRules(state), version.rules);
+  }
+  assert.equal(resolveRuleVersion('no-such-rules'), LATEST_RULES);
+  assert.equal(createInitialGameState({ ruleset: 'no-such-rules' }).ruleset, LATEST_RULES);
+});
+
+test('players can choose only published versions', () => {
+  for (const version of RULE_VERSIONS) assert.equal(isPlayableRuleVersion(version.id), !version.draft);
+  for (const id of ['no-such-rules', undefined, null, '']) assert.equal(isPlayableRuleVersion(id), false);
+});
+
+test('a save from before rule versions plays the standard rules, and restarts under them', () => {
+  const { ruleset, rules, ...old } = createInitialGameState({ ruleset: 'classic' });
+  assert.deepEqual(getRules(old), RULESETS.standard);
+  const restarted = applyAction(old, { type: ActionTypes.RESET_GAME }).newState;
+  assert.equal(restarted.ruleset, 'standard');
+});
+
+test('a restarted game keeps its rules version', () => {
+  for (const version of RULE_VERSIONS) {
+    const state = createInitialGameState({ ruleset: version.id, simultaneousConstruction: true });
+    const restarted = applyAction({ ...state, turn: 9 }, { type: ActionTypes.RESET_GAME }).newState;
+    assert.equal(restarted.ruleset, version.id);
+    assert.equal(restarted.turn, 1);
+    assert.equal(restarted.simultaneousConstruction, true);
+  }
+});
+
+test('every version players can choose has a name and a description in every language', () => {
+  for (const lang of ['en', 'ru']) {
+    const { rules } = JSON.parse(readFileSync(new URL(`../src/locales/${lang}/translation.json`, import.meta.url), 'utf8'));
+    for (const version of PLAYABLE_RULE_VERSIONS) {
+      const text = rules?.versions?.[version.id];
+      assert.ok(text?.name && text?.desc, `rules.versions.${version.id} needs a name and a desc in ${lang}`);
+    }
+  }
 });

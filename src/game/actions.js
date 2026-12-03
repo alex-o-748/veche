@@ -370,7 +370,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
     case ActionTypes.RESET_GAME:
       return {
         newState: createInitialGameState({
-          ruleset: state.ruleset,
+          ruleset: state.ruleset ?? 'standard', // a save from before rule versions plays the standard rules
           simultaneousConstruction: state.simultaneousConstruction,
         }),
         result: { type: 'game_reset' },

@@ -30,9 +30,23 @@
     "duo": "2 Players + AI",
     "threePlayer": "3 Players (Hotseat)",
     "continueGame": "Continue game (turn {{turn}})",
-    "orNewGame": "Or start a new game:",
-    "classicRules": "Classic rules",
-    "classicRulesDesc": "No Glory and no siege of Pskov: the game as it was. Applies to solo and hot-seat games."
+    "orNewGame": "Or start a new game:"
+  },
+  "rules": {
+    "title": "Rules",
+    "latest": "latest",
+    "appliesTo": "For the games you start here: solo, hot-seat, or an online game you create.",
+    "playing": "Rules: {{name}}",
+    "versions": {
+      "standard": {
+        "name": "1 December 2026",
+        "desc": "Glory, the siege of Pskov, the Voevoda and the Posadnik, stone churches. Each faction pays 1 coin to defend."
+      },
+      "classic": {
+        "name": "Classic",
+        "desc": "No Glory, no siege of Pskov, no Voevoda or Posadnik: the game as it was."
+      }
+    }
   },
   "lobby": {
     "title": "Game Lobby",

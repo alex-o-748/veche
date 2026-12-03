@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toggleLanguage } from '../i18n';
 import { useGameStore } from '../store/gameStore';
 import { FACTION_THUMBS } from '../imageAssets';
+import { LATEST_RULES } from '../game';
 
 const FACTIONS = ['Nobles', 'Merchants', 'Commoners'];
 const FACTION_BORDER_CLASS = {
@@ -77,6 +78,13 @@ export const Lobby = ({ onSelectFaction, onLeave }) => {
           <p className="text-sm text-ink-muted mt-1">
             {t('lobby.shareCode')}
           </p>
+          {/* The rules version the room's game will be played under (older servers send none) */}
+          {room?.ruleset && (
+            <p className="text-sm text-ink-light mt-1" title={t(`rules.versions.${room.ruleset}.desc`)}>
+              {t('rules.playing', { name: t(`rules.versions.${room.ruleset}.name`) })}
+              {room.ruleset === LATEST_RULES && <span className="text-ink-muted"> · {t('rules.latest')}</span>}
+            </p>
+          )}
         </div>
 
         {/* Error display */}

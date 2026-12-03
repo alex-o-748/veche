@@ -31,6 +31,7 @@ import {
   VOEVODA_STRENGTH_BONUS,
   getRules,
   getMerchantVpMultiplier,
+  LATEST_RULES,
 
   // Offices: the Voevoda and the Posadnik
   getOffices,
@@ -749,7 +750,7 @@ const PskovGame = ({ onMenu }) => {
 
   const resetGame = () => {
     // Use the store's initLocalGame to reset to initial state
-    initLocalGame(aiPlayers, { ruleset: gameState.ruleset });
+    initLocalGame(aiPlayers, { ruleset: gameState.ruleset ?? 'standard' });
   };
 
   const isGameOver = Boolean(gameState.gameOver) || gameState.turn > 20;
@@ -949,6 +950,17 @@ const PskovGame = ({ onMenu }) => {
               <div className="progress-bar-fill" style={{ width: `${(Math.min(gameState.turn, 20) / 20) * 100}%` }} />
             </div>
           </div>
+
+          {/* The rules version, when this game is not played under the latest
+              (saves from before versions have none: they play "standard") */}
+          {(gameState.ruleset ?? 'standard') !== LATEST_RULES && (
+            <span
+              className="text-parchment-300 text-xs whitespace-nowrap border border-parchment-600 rounded px-1.5 py-0.5 flex-shrink-0"
+              title={t(`rules.versions.${gameState.ruleset ?? 'standard'}.desc`)}
+            >
+              {t('rules.playing', { name: t(`rules.versions.${gameState.ruleset ?? 'standard'}.name`) })}
+            </span>
+          )}
 
           {/* Phase Pills (resources phase is auto-skipped, so hide it).
               Below lg they get their own row so the header never overflows. */}
@@ -2487,9 +2499,10 @@ const App = () => {
   };
 
   // Create online room
-  const handleCreateRoom = async (playerName) => {
+  // options.ruleset: the rules version the room's game is played under
+  const handleCreateRoom = async (playerName, options = {}) => {
     sessionStorage.setItem('playerName', playerName);
-    const newRoomId = await createRoom();
+    const newRoomId = await createRoom(options);
     // Connect as observer to receive room updates
     await observeRoom(newRoomId);
     setScreen('lobby');
