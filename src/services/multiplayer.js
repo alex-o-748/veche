@@ -39,11 +39,16 @@ class MultiplayerService {
 
   /**
    * Create a new game room
+   * @param {object} [options]
+   * @param {string} [options.ruleset] The rules version the room's game is played under
+   *   (a server that predates rule versions ignores it and plays its latest rules)
    * @returns {Promise<string>} The room ID (e.g., "PSKOV-A3X7")
    */
-  async createRoom() {
+  async createRoom(options = {}) {
     const response = await fetch(`${getApiUrl()}/api/rooms`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ruleset: options.ruleset }),
     });
 
     if (!response.ok) {

@@ -4,6 +4,7 @@ import { toggleLanguage } from '../i18n';
 import { useGameStore } from '../store/gameStore';
 import { FACTION_CARDS, MAP_IMAGE } from '../imageAssets';
 import { DISCORD_URL } from '../config';
+import { PLAYABLE_RULE_VERSIONS, LATEST_RULES, isPlayableRuleVersion } from '../game';
 
 const FACTIONS = ['Nobles', 'Merchants', 'Commoners'];
 
@@ -23,7 +24,28 @@ const FACTION_CARD_COLORS = {
  * - Create online room
  * - Join existing online room
  */
-const CLASSIC_RULES_KEY = 'veche.classicRules';
+// The rules version this browser starts games with. Only a deliberate choice of an older
+// version is stored: choosing the latest stores nothing, so a newer version, once published,
+// becomes the default. The old "Classic rules" checkbox setting is read once and carried over.
+const RULES_KEY = 'veche.rules';
+const OLD_CLASSIC_RULES_KEY = 'veche.classicRules';
+
+const readRulesChoice = () => {
+  try {
+    const stored = localStorage.getItem(RULES_KEY);
+    if (isPlayableRuleVersion(stored)) return stored;
+    if (localStorage.getItem(OLD_CLASSIC_RULES_KEY) === '1') return 'classic';
+  } catch { /* storage unavailable */ }
+  return LATEST_RULES;
+};
+
+const storeRulesChoice = (id) => {
+  try {
+    if (id === LATEST_RULES) localStorage.removeItem(RULES_KEY);
+    else localStorage.setItem(RULES_KEY, id);
+    localStorage.removeItem(OLD_CLASSIC_RULES_KEY);
+  } catch { /* storage unavailable */ }
+};
 
 export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onCreateRoom, onJoinRoom }) => {
   const { t, i18n } = useTranslation();
@@ -34,17 +56,14 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
   const [playerName, setPlayerName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [aiPlayers, setAiPlayers] = useState([false, false, false]);
-  // "Classic rules": the game without Glory and the siege of Pskov, for players who want to compare
-  const [classicRules, setClassicRules] = useState(() => {
-    try { return localStorage.getItem(CLASSIC_RULES_KEY) === '1'; } catch { return false; }
-  });
-  const toggleClassicRules = () => {
-    setClassicRules((on) => {
-      try { localStorage.setItem(CLASSIC_RULES_KEY, on ? '0' : '1'); } catch { /* storage unavailable */ }
-      return !on;
-    });
+  // The rules version for new games (solo, hot-seat and online rooms created here)
+  const [rulesVersion, setRulesVersion] = useState(readRulesChoice);
+  const chooseRules = (id) => {
+    storeRulesChoice(id);
+    setRulesVersion(id);
   };
-  const gameOptions = { ruleset: classicRules ? 'classic' : 'standard' };
+  const rulesName = (id) => t(`rules.versions.${id}.name`);
+  const gameOptions = { ruleset: rulesVersion };
   const error = useGameStore((state) => state.error);
   const clearError = useGameStore((state) => state.clearError);
 
@@ -52,7 +71,7 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
     setIsLoading(true);
     clearError();
     try {
-      await onCreateRoom(playerName || 'Player');
+      await onCreateRoom(playerName || 'Player', gameOptions);
     } finally {
       setIsLoading(false);
     }
@@ -265,7 +284,9 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
             {/* Solo — inline faction picker (one click to play) */}
             <p className="text-sm text-ink-muted text-center">
               {savedGame ? t('menu.orNewGame') : t('menu.chooseFaction')}
-              {classicRules && <span className="ml-1 tag-chip bg-parchment-200 text-ink-light">{t('menu.classicRules')}</span>}
+              {rulesVersion !== LATEST_RULES && (
+                <span className="ml-1 tag-chip bg-parchment-200 text-ink-light">{t('rules.playing', { name: rulesName(rulesVersion) })}</span>
+              )}
             </p>
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -308,19 +329,29 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
 
             {showMultiplayer && (
               <div className="space-y-3">
-                {/* Rules for local games (solo and hot-seat) */}
-                <label className="flex items-start gap-2 text-sm text-ink-light cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={classicRules}
-                    onChange={toggleClassicRules}
-                    className="mt-0.5 accent-[var(--color-accent)]"
-                  />
-                  <span>
-                    <span className="font-medium text-ink">{t('menu.classicRules')}</span>
-                    <span className="block text-xs text-ink-muted">{t('menu.classicRulesDesc')}</span>
-                  </span>
-                </label>
+                {/* Rules version for the games started here, newest first */}
+                <fieldset className="text-sm">
+                  <legend className="font-medium text-ink">{t('rules.title')}</legend>
+                  <p className="text-xs text-ink-muted mb-1.5">{t('rules.appliesTo')}</p>
+                  <div className="space-y-1.5">
+                    {PLAYABLE_RULE_VERSIONS.map((version) => (
+                      <label key={version.id} className="flex items-start gap-2 text-ink-light cursor-pointer">
+                        <input
+                          type="radio"
+                          name="rules-version"
+                          checked={rulesVersion === version.id}
+                          onChange={() => chooseRules(version.id)}
+                          className="mt-0.5 accent-[var(--color-accent)]"
+                        />
+                        <span>
+                          <span className="font-medium text-ink">{rulesName(version.id)}</span>
+                          {version.id === LATEST_RULES && <span className="text-ink-muted"> · {t('rules.latest')}</span>}
+                          <span className="block text-xs text-ink-muted">{t(`rules.versions.${version.id}.desc`)}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
                 {/* Hotseat button */}
                 <button

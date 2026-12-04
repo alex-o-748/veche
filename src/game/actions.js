@@ -14,6 +14,7 @@ import {
   EXPEDITION_PROFIT,
   EXPEDITION_WINDFALL,
   ATTACK_COST_PER_PLAYER,
+  DEFENSE_COST_PER_PLAYER,
   FORTRESS_COST_TOTAL,
   GLORY_PER_COIN,
   getMerchantVpMultiplier,
@@ -29,6 +30,7 @@ import { executeAttack as executeAttackCombat, awardGlory } from './combat.js';
 import { drawEvent, resolveEvent as resolveEventHelper } from './events.js';
 import { randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
+import { getWarChest, payPledges, toPledge, warChestCap } from './warchest.js';
 import {
   getProposers,
   getElectionOffice,
@@ -78,6 +80,17 @@ export const ActionTypes = {
 
 // Yes/no votes arrive as booleans locally and may arrive as 'true'/'false' over the network
 const toBoolVote = (vote) => vote === true || vote === 'true';
+
+// With a war chest a battle vote is the coins a faction puts in (true: one army's cost).
+// The army costs of the battle being voted on; null when the vote is not a war chest pledge.
+const defencePledgeCost = (state) =>
+  getRules(state).warChest && state.currentEvent?.type === 'order_attack'
+    ? state.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER
+    : null;
+const campaignPledgeCost = (state) => (getRules(state).warChest ? ATTACK_COST_PER_PLAYER : null);
+const asPledge = (state, vote, armyCost) => toPledge(vote, armyCost, warChestCap(getRules(state), armyCost));
+const cannotPay = (state, playerId, vote, armyCost) =>
+  armyCost !== null && asPledge(state, vote, armyCost) > Math.floor(state.players[playerId].money);
 
 // The player a construction action is for: in online games everyone builds at once,
 // so it is the sender; otherwise it is whoever's turn it is.
@@ -130,11 +143,13 @@ export const validateAction = (state, action, playerId) => {
     case ActionTypes.VOTE_EVENT:
       if (state.phase !== 'events') return { error: 'Not in events phase' };
       if (state.eventVotes[playerId] !== null) return { error: 'Already voted' };
+      if (cannotPay(state, playerId, action.vote, defencePledgeCost(state))) return { error: 'Not enough money' };
       return { valid: true };
 
     case ActionTypes.VOTE_ATTACK:
       if (state.attackPlanning !== 'planning') return { error: 'Not planning attack' };
       if (state.attackVotes[playerId] !== null) return { error: 'Already voted' };
+      if (cannotPay(state, playerId, action.vote, campaignPledgeCost(state))) return { error: 'Not enough money' };
       return { valid: true };
 
     case ActionTypes.VOTE_FORTRESS:
@@ -296,12 +311,15 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
         result: { type: 'construction_ready' },
       };
 
-    case ActionTypes.VOTE_EVENT:
+    case ActionTypes.VOTE_EVENT: {
       if (playerId === null || playerId === undefined) return { newState: state, error: 'Player ID required' };
+      // A war chest pledge is kept as coins
+      const pledgeCost = defencePledgeCost(state);
       return {
-        newState: voteOnEvent(state, playerId, action.vote),
+        newState: voteOnEvent(state, playerId, pledgeCost === null ? action.vote : asPledge(state, action.vote, pledgeCost)),
         result: { type: 'vote_cast' },
       };
+    }
 
     case ActionTypes.RESOLVE_EVENT:
       if (!state.currentEvent) return { newState: state, error: 'No event to resolve' };
@@ -317,12 +335,15 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
         result: { type: 'attack_initiated' },
       };
 
-    case ActionTypes.VOTE_ATTACK:
+    case ActionTypes.VOTE_ATTACK: {
       if (playerId === null || playerId === undefined) return { newState: state, error: 'Player ID required' };
+      // A war chest pledge is kept as coins
+      const pledgeCost = campaignPledgeCost(state);
       return {
-        newState: voteOnAttack(state, playerId, toBoolVote(action.vote)),
+        newState: voteOnAttack(state, playerId, pledgeCost === null ? toBoolVote(action.vote) : asPledge(state, action.vote, pledgeCost)),
         result: { type: 'attack_vote_cast' },
       };
+    }
 
     case ActionTypes.EXECUTE_ATTACK:
       return executeAttackAction(state, randomValues);
@@ -370,7 +391,7 @@ export const applyAction = (state, action, playerId = null, randomValues = {}) =
     case ActionTypes.RESET_GAME:
       return {
         newState: createInitialGameState({
-          ruleset: state.ruleset,
+          ruleset: state.ruleset ?? 'standard', // a save from before rule versions plays the standard rules
           simultaneousConstruction: state.simultaneousConstruction,
         }),
         result: { type: 'game_reset' },
@@ -657,8 +678,19 @@ export const voteOnAttack = (state, playerIndex, vote) => {
   return { ...state, attackVotes: newVotes };
 };
 
-// Who would join the campaign as votes stand, and whether it can go ahead
+// Who would join the campaign as votes stand, and whether it can go ahead.
+// With a war chest: the armies the pledges send, and the chest itself (warChest).
 export const getAttackFunding = (state) => {
+  if (getRules(state).warChest) {
+    const chest = getWarChest(state, state.attackVotes, ATTACK_COST_PER_PLAYER);
+    return {
+      participants: chest.armies,
+      costPerParticipant: ATTACK_COST_PER_PLAYER,
+      cannotAfford: [],
+      funded: chest.armies.length > 0,
+      warChest: chest,
+    };
+  }
   const participants = state.attackVotes.map((v, i) => (v === true ? i : -1)).filter((i) => i >= 0);
   const cannotAfford = participants.filter((i) => state.players[i].money < ATTACK_COST_PER_PLAYER);
   return {
@@ -672,6 +704,8 @@ export const getAttackFunding = (state) => {
 export const executeAttackAction = (state, randomValues = {}) => {
   const { attackTarget, players } = state;
   const funding = getAttackFunding(state);
+
+  if (funding.warChest) return executeWarChestCampaign(state, funding.warChest, randomValues);
 
   if (funding.participants.length === 0) {
     return {
@@ -698,6 +732,43 @@ export const executeAttackAction = (state, randomValues = {}) => {
     funding.participants,
     randomValues.battleRoll,
     { gloryPerPlayer: getRules(state).glory ? cost * GLORY_PER_COIN : 0 }
+  );
+
+  return {
+    newState: {
+      ...combatResult.newState,
+      attackPlanning: null,
+      attackTarget: null,
+      attackVotes: [null, null, null],
+    },
+    result: {
+      type: 'attack_executed',
+      success: combatResult.success,
+      combatResult: combatResult.result,
+    },
+  };
+};
+
+// A campaign fought from a war chest: everyone pays what they pledged, the armies it sends
+// march with the men it hires, and if the region is taken every coin earns its payer Glory
+const executeWarChestCampaign = (state, chest, randomValues) => {
+  if (chest.armies.length === 0) {
+    const pledged = chest.pledges.some((coins) => coins > 0);
+    return {
+      newState: pledged
+        ? setOutcome(cancelAttack(state), createOutcome('veche.attackCancelled'), 'Attack cancelled - not enough funding!')
+        : cancelAttack(state),
+      result: { type: 'attack_cancelled', reason: pledged ? 'insufficient_funds' : 'no_participants' },
+    };
+  }
+
+  const rules = getRules(state);
+  const combatResult = executeAttackCombat(
+    { ...state, players: payPledges(state.players, chest.pledges) },
+    state.attackTarget,
+    chest.armies,
+    randomValues.battleRoll,
+    { warChest: chest, gloryByPlayer: chest.pledges.map((coins) => (rules.glory ? coins * (rules.warChestGlory ?? GLORY_PER_COIN) : 0)) }
   );
 
   return {

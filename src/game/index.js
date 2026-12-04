@@ -33,6 +33,11 @@ export {
   getMerchantVpMultiplier,
   setTuning,
   RULESETS,
+  RULE_VERSIONS,
+  PLAYABLE_RULE_VERSIONS,
+  LATEST_RULES,
+  resolveRuleVersion,
+  isPlayableRuleVersion,
   getRules,
   RELIGIOUS_BUILDING_TYPES,
   createVecheState,
@@ -111,8 +116,12 @@ export {
   executeAttack,
   destroyRandomBuildings,
   awardGlory,
+  awardGloryByPlayer,
   getOrderDefenseStrength,
 } from './combat.js';
+
+// The war chest (rules with warChest): what each faction puts into a battle
+export { warChestCap, toPledge, getWarChest, payPledges } from './warchest.js';
 
 // Events
 export {

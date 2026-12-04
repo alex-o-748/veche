@@ -6,8 +6,11 @@ falls, everyone loses, so those games count as no one's win.
 
 ## Rules
 
-- **Standard** (default): Glory, the Siege of Pskov, the offices and stone churches. Merchant building VP ×0.65.
-- **Classic** (the "Classic rules" option in game setup, `--classic`): none of these, Merchant building VP ×0.5.
+Two published versions of the rules (see [Rule versions](#rule-versions) below):
+
+- **Standard** (`standard`, "1 December 2026" in the menu's Rules list; the latest, and the default):
+  Glory, the Siege of Pskov, the offices and stone churches. Merchant building VP ×0.65.
+- **Classic** (`classic`, `--rules=classic` or `--classic`): none of these, Merchant building VP ×0.5.
 
 **Glory:** each coin paid toward a defence or a campaign that wins, or toward a
 fortress that gets built, earns 1 VP (`GLORY_PER_COIN`). It is never halved for
@@ -80,15 +83,53 @@ With Glory, the siege and the offices, everyone cooperating (6,000 games each):
 | ×0.7 | 26% | 34% | — |
 | ×0.75 | 23% | 42% | — |
 
+## Rule versions
+
+A game is played under one version of the rules, chosen when it starts: the Rules list in
+the main menu sets it for solo and hot-seat games and for online rooms you create (the
+lobby shows a room's version to everyone who joins). A restarted game keeps its version.
+The versions live in `RULE_VERSIONS` in `src/game/state.js`; each lists the rules that
+differ between versions, and the engine reads them through `getRules(state)`.
+
+**A published version never changes.** Changing the rules means adding a version, so
+players can go back to the rules they had, and saved games and online rooms keep theirs.
+Three checks hold published versions still:
+
+- `npm test` compares each published version's rules with a frozen copy
+  (`PUBLISHED_RULES` in `tests/engine.test.js`);
+- `node simulate.js --check` (part of `npm test`) replays seeded AI games of every version
+  and compares them, turn by turn, with `scripts/snapshot.json`;
+- `node simulate.js --record` records games only for drafts and for versions that have
+  none yet. It refuses to rewrite a published version's games and says why.
+
+To change the rules:
+
+1. Add a version to the end of `RULE_VERSIONS` with `draft: true`. A draft can be played by
+   the simulator (`--rules=<id>`) and the tests, but it is not in the menu, it is never
+   the default, and online rooms refuse it.
+2. Give the new rule a flag in the draft's `rules`. A rule a version does not list is off,
+   so the published versions are unaffected. Gate the new code, AI included, on
+   `getRules(state)`. If the new version changes a constant, move the constant into every
+   version's `rules` first.
+3. `node simulate.js --record` records the draft's games; record again as the draft changes.
+4. To publish: remove `draft: true` and add a `released` date. Add
+   `rules.versions.<id>.name` and `.desc` to both translations. Add the rules to
+   `PUBLISHED_RULES` in the tests, then run `node simulate.js --record`, which freezes its games.
+
+If a change that is not a rule change alters the seeded games all the same, such as a fix to
+the AI, check that it is meant for every version, then re-record with
+`node simulate.js --record --force`.
+
 ## Commands
 
 ```bash
-npm test                     # unit tests + seeded snapshot of src/game
+npm test                     # unit tests + every version's seeded games against the snapshot
 npm run test:worker          # the same snapshot against the worker's bundle of the engine
-node simulate.js 6000        # standard rules
-node simulate.js 6000 --classic --never-pay=Merchants
+node simulate.js 6000        # the latest rules
+node simulate.js 6000 --rules=classic --never-pay=Merchants   # another version (--classic for short)
 node simulate.js 6000 --never-bid=Nobles     # one faction never makes an election offer
 node simulate.js 6000 --all-in=Merchants     # one faction offers every coin in every election
 node simulate.js 6000 --merchant-vp=0.7 --glory=0.5   # try other tuning values
-node simulate.js --record    # re-record the snapshot after an intended rule change
+node simulate.js --record    # record the games of drafts and new versions
+node simulate.js --record --force   # re-record every version (a change that is not a rule change)
 ```

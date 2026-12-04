@@ -17,6 +17,8 @@ import {
   applyAction,
   nextPhase,
   FACTIONS,
+  LATEST_RULES,
+  isPlayableRuleVersion,
 } from './engine';
 
 // Message types from client to server
@@ -49,6 +51,8 @@ interface RoomState {
   players: (PlayerSlot | null)[];
   gameStarted: boolean;
   createdAt: number;
+  /** The rules version the game is played under (rooms from before versions have none: latest) */
+  ruleset?: string;
 }
 
 interface PlayerSlot {
@@ -131,8 +135,16 @@ export class GameRoom extends DurableObject<Env> {
       const room = await this.getRoom();
       if (room.createdAt === 0) {
         room.createdAt = Date.now();
-        await this.saveRoom(room);
       }
+      // The rules version chosen by the room's creator: one players may choose, else the latest
+      let requested: unknown = null;
+      try {
+        requested = ((await request.json()) as { ruleset?: unknown })?.ruleset ?? null;
+      } catch {
+        // No body
+      }
+      room.ruleset = typeof requested === 'string' && isPlayableRuleVersion(requested) ? requested : LATEST_RULES;
+      await this.saveRoom(room);
       return new Response(JSON.stringify({ success: true }));
     }
 
@@ -429,7 +441,7 @@ export class GameRoom extends DurableObject<Env> {
 
     // Everyone builds at the same time online; the engine then skips the resources
     // phase each turn (income is paid and construction starts)
-    const initialState = createInitialGameState({ simultaneousConstruction: true });
+    const initialState = createInitialGameState({ ruleset: room.ruleset, simultaneousConstruction: true });
     const gameState = nextPhase(initialState);
     await this.saveGameState(gameState);
 

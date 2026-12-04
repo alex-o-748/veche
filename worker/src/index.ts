@@ -53,8 +53,20 @@ export default {
         const id = env.GAME_ROOM.idFromName(roomId);
         const room = env.GAME_ROOM.get(id);
 
+        // The rules version the room's game is played under, if the client chose one
+        // (older clients send no body; the room then plays the latest rules)
+        let ruleset: unknown = null;
+        try {
+          ruleset = ((await request.json()) as { ruleset?: unknown })?.ruleset ?? null;
+        } catch {
+          // No body, or not JSON
+        }
+
         // Initialize the room
-        await room.fetch(new Request('http://internal/init', { method: 'POST' }));
+        await room.fetch(new Request('http://internal/init', {
+          method: 'POST',
+          body: JSON.stringify({ ruleset }),
+        }));
 
         return new Response(
           JSON.stringify({ roomId }),

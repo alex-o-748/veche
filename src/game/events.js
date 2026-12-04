@@ -18,6 +18,7 @@ import {
 import { random, randomInt } from './random.js';
 import { createOutcome, setOutcome } from './outcome.js';
 import { getCastingVote } from './offices.js';
+import { getWarChest, payPledges } from './warchest.js';
 
 // Shorthand: return the state with an outcome
 const done = (state, key, params = {}, english = null) =>
@@ -68,8 +69,24 @@ export const eventTypes = {
         randomValues.targetIndex !== undefined ? randomValues.targetIndex : randomInt(targets.length);
       const targetRegion = targets[randomIndex % targets.length];
 
-      // Everyone who voted to defend and can pay their coin defends
       const cost = event.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
+      const scaledOrderStrength = event.orderStrength + getOrderTurnBonus(state.turn);
+
+      // With a war chest each faction put in what it chose (a coin sends an army)
+      if (rules.warChest) {
+        const chest = getWarChest(state, votes, cost);
+        if (chest.armies.length === 0) return surrenderRegion(state, targetRegion);
+        return executeBattle(
+          { ...state, players: payPledges(state.players, chest.pledges) },
+          scaledOrderStrength,
+          targetRegion,
+          chest.armies,
+          randomValues.battleRoll,
+          { warChest: chest, gloryByPlayer: chest.pledges.map((coins) => (rules.glory ? coins * (rules.warChestGlory ?? GLORY_PER_COIN) : 0)) }
+        );
+      }
+
+      // Everyone who voted to defend and can pay their coin defends
       const defendingPlayers = getDefenders(state, votes, cost);
 
       if (defendingPlayers.length === 0) {
@@ -82,8 +99,6 @@ export const eventTypes = {
           defendingPlayers.includes(index) ? { ...player, money: player.money - cost } : player
         ),
       };
-
-      const scaledOrderStrength = event.orderStrength + getOrderTurnBonus(state.turn);
 
       return executeBattle(stateWithPayment, scaledOrderStrength, targetRegion, defendingPlayers, randomValues.battleRoll, {
         gloryPerPlayer: rules.glory ? cost * GLORY_PER_COIN : 0,

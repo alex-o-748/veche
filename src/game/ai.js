@@ -1,7 +1,14 @@
 // AI Player decision engine
 // Simple heuristic-based AI for filling empty player slots
 
-import { EXPEDITION_COST, EXPEDITION_MAX_PER_GAME, PRESTIGE_PER_TERM, getRules } from './state.js';
+import {
+  EXPEDITION_COST,
+  EXPEDITION_MAX_PER_GAME,
+  PRESTIGE_PER_TERM,
+  DEFENSE_COST_PER_PLAYER,
+  ATTACK_COST_PER_PLAYER,
+  getRules,
+} from './state.js';
 import {
   getValidRepublicAttackTargets,
   getRegionsForFortress,
@@ -9,7 +16,8 @@ import {
   isPskovThreatened,
   PSKOV_NEIGHBOURS,
 } from './regions.js';
-import { calculateTotalStrength } from './combat.js';
+import { calculateTotalStrength, getOrderTurnBonus, getVictoryChance } from './combat.js';
+import { warChestCap } from './warchest.js';
 import { random, randomInt } from './random.js';
 import { calculateVictoryPoints } from './actions.js';
 
@@ -19,6 +27,9 @@ const DEFENSE_RESERVE = 1;
 // In the last turns equipment has no time to pay off, but a funded defence still earns Glory
 const LATE_GAME_TURN = 18;
 
+// With a war chest the AI hires men for a defence while its odds look worse than this (%)
+const WAR_CHEST_TARGET_CHANCE = 70;
+
 /**
  * Decide what to build during the construction phase.
  * Returns an object: { regionName, buildingType, equipmentType }
@@ -26,16 +37,20 @@ const LATE_GAME_TURN = 18;
  *
  * The AI keeps a reserve so it can afford to defend against Order attacks.
  * It only builds when it has enough money for both the building AND the reserve.
+ *
+ * options (the simulator's styles of play): reserve, the coins kept back (default 1);
+ * equipment: false buys no weapons or armour.
  */
-export const decideConstruction = (state, playerIndex) => {
+export const decideConstruction = (state, playerIndex, options = {}) => {
   const player = state.players[playerIndex];
   const result = { regionName: null, buildingType: null, equipmentType: null, sendExpedition: false };
+  const reserve = options.reserve ?? DEFENSE_RESERVE;
 
   const buildCost = 2;
   const equipCost = 1;
 
   // Only build if we can afford it AND still have a defense reserve
-  if (player.money >= buildCost + DEFENSE_RESERVE) {
+  if (player.money >= buildCost + reserve) {
     const buildOption = findBestBuilding(state, playerIndex);
     if (buildOption) {
       result.regionName = buildOption.regionName;
@@ -46,7 +61,7 @@ export const decideConstruction = (state, playerIndex) => {
   // Buy equipment only if we still have enough left over after the reserve
   const moneyAfterBuild = result.buildingType ? player.money - buildCost : player.money;
   const keepForDefence = getRules(state).glory && state.turn >= LATE_GAME_TURN;
-  if (!keepForDefence && moneyAfterBuild >= equipCost + DEFENSE_RESERVE) {
+  if (options.equipment !== false && !keepForDefence && moneyAfterBuild >= equipCost + reserve) {
     if (player.weapons < 2 && player.weapons <= player.armor) {
       result.equipmentType = 'weapons';
     } else if (player.armor < 2) {
@@ -61,7 +76,7 @@ export const decideConstruction = (state, playerIndex) => {
     const moneyAfterActions = player.money
       - (result.buildingType ? buildCost : 0)
       - (result.equipmentType ? equipCost : 0);
-    if (moneyAfterActions >= EXPEDITION_COST + DEFENSE_RESERVE) {
+    if (moneyAfterActions >= EXPEDITION_COST + reserve) {
       result.sendExpedition = true;
     }
   }
@@ -147,6 +162,7 @@ export const decideEventVote = (state, playerIndex, event) => {
  */
 const decideDefenseVote = (state, playerIndex, event) => {
   const player = state.players[playerIndex];
+  if (getRules(state).warChest) return decideDefensePledge(state, playerIndex, event);
 
   // Pskov itself may be struck: always defend if we can pay at all
   if (isPskovThreatened(state.regions, getRules(state))) {
@@ -165,6 +181,32 @@ const decideDefenseVote = (state, playerIndex, event) => {
 
   // Can't afford it
   return false;
+};
+
+/**
+ * With a war chest: how many coins to put into a defence. The AI sends its own army, pays
+ * for the armies of factions that cannot pay for theirs, and hires men while the odds look
+ * poor (or whenever Pskov itself may be struck). In the last turns it puts in what it can
+ * spare for the Glory.
+ */
+const decideDefensePledge = (state, playerIndex, event) => {
+  const rules = getRules(state);
+  const cost = event.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
+  const most = Math.min(warChestCap(rules, cost), Math.floor(state.players[playerIndex].money));
+  if (most < cost) return 0;
+
+  // Our own army, and the armies of those who cannot pay for theirs
+  const broke = [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
+  let pledge = Math.min(most, cost * (1 + broke));
+
+  // Every army in the field (the others pay for theirs, or are called up), against the Order
+  const strength = calculateTotalStrength(state.players, [0, 1, 2], state.activeEffects, state.offices);
+  const odds = (hired) =>
+    getVictoryChance(strength + hired * (rules.mercenaryStrength || 0) - event.orderStrength - getOrderTurnBonus(state.turn));
+  const threatened = isPskovThreatened(state.regions, rules);
+  for (let hired = 0; pledge < most && (threatened || odds(hired) < WAR_CHEST_TARGET_CHANCE); hired++) pledge++;
+
+  return state.turn >= LATE_GAME_TURN ? most : pledge;
 };
 
 /**
@@ -305,9 +347,28 @@ export const decideFortressProposal = (state, candidates = [0, 1, 2], backs = de
 
 /**
  * Decide whether to vote for an attack during Veche phase.
- * Returns true (join) or false (decline).
+ * Returns true (join) or false (decline); with a war chest, the coins to put in (0 declines).
  */
 export const decideAttackVote = (state, playerIndex) => {
+  const joins = joinsCampaign(state, playerIndex);
+  return getRules(state).warChest ? (joins ? decideCampaignPledge(state, playerIndex) : 0) : joins;
+};
+
+/**
+ * With a war chest: the coins for a campaign the AI joins. Its own army, the armies of those
+ * who cannot pay for theirs, and all it can spare to lift a siege of Pskov or late in the game.
+ */
+const decideCampaignPledge = (state, playerIndex) => {
+  const cost = ATTACK_COST_PER_PLAYER;
+  const most = Math.min(warChestCap(getRules(state), cost), Math.floor(state.players[playerIndex].money));
+  if (most < cost) return 0;
+  if ((state.attackTarget && isSiegeBase(state, state.attackTarget)) || state.turn >= LATE_GAME_TURN) return most;
+  const broke = [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
+  return Math.min(most, cost * (1 + broke));
+};
+
+// Whether the AI would join a campaign at all
+const joinsCampaign = (state, playerIndex) => {
   const player = state.players[playerIndex];
   const costPerParticipant = 2;
 

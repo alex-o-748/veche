@@ -141,8 +141,36 @@ export const awardGlory = (players, playerIndices, amount) => {
   );
 };
 
+// Give each player the Glory listed for it (the war chest: Glory goes by the coins each paid)
+export const awardGloryByPlayer = (players, gloryByPlayer) =>
+  players.map((player, index) =>
+    gloryByPlayer[index] ? { ...player, glory: (player.glory || 0) + gloryByPlayer[index] } : player
+  );
+
+// What a battle's winners earn, and the fields the war chest adds to its result.
+// options.gloryPerPlayer: Glory each fighting faction earns (one coin each, the standard rules)
+// options.warChest: the war chest (getWarChest) and options.gloryByPlayer, Glory by payer
+const battleSpoils = (options) =>
+  options.warChest
+    ? {
+        award: (players) => awardGloryByPlayer(players, options.gloryByPlayer || []),
+        glory: null,
+        fields: {
+          gloryByPlayer: options.gloryByPlayer || [0, 0, 0],
+          pledges: options.warChest.pledges,
+          mercenaries: options.warChest.mercenaries,
+          extraStrength: options.warChest.extraStrength,
+        },
+      }
+    : {
+        award: (players, fighters) => awardGlory(players, fighters, options.gloryPerPlayer || 0),
+        glory: options.gloryPerPlayer || 0,
+        fields: {},
+      };
+
 // Execute a battle (defense)
 // options.gloryPerPlayer: Glory each defender earns if the defence holds
+// options.warChest, options.gloryByPlayer: a battle fought from a war chest (see battleSpoils)
 export const executeBattle = (
   state,
   orderStrength,
@@ -152,10 +180,11 @@ export const executeBattle = (
   options = {}
 ) => {
   const { players, regions, activeEffects } = state;
-  const gloryPerPlayer = options.gloryPerPlayer || 0;
+  const spoils = battleSpoils(options);
 
-  // Calculate Pskov strength
-  const pskovStrength = calculateTotalStrength(players, defendingPlayers, activeEffects, state.offices);
+  // Calculate Pskov strength (and the men the war chest hired)
+  const pskovStrength =
+    calculateTotalStrength(players, defendingPlayers, activeEffects, state.offices) + (options.warChest?.extraStrength || 0);
 
   // Add fortress bonus if defending
   let finalPskovStrength = pskovStrength;
@@ -175,6 +204,7 @@ export const executeBattle = (
     orderStrength,
     participants: defendingPlayers,
     glory: 0,
+    ...spoils.fields,
   };
   const params = {
     region: targetRegion,
@@ -184,12 +214,12 @@ export const executeBattle = (
   };
 
   if (result.success) {
-    // Successful defense: every defender earns Glory
+    // Successful defense: every defender earns Glory (with a war chest, every payer)
     return setOutcome(
       {
         ...state,
-        players: awardGlory(players, defendingPlayers, gloryPerPlayer),
-        battleResult: { ...battleResult, type: 'defense_victory', glory: gloryPerPlayer },
+        players: spoils.award(players, defendingPlayers),
+        battleResult: { ...battleResult, type: 'defense_victory', glory: spoils.glory },
       },
       createOutcome('battle.defenseVictory', params),
       `VICTORY! ${regionDisplayName} successfully defended! (${result.chancePercent}% chance)`
@@ -210,15 +240,17 @@ export const executeBattle = (
 
 // Execute an attack on Order territory
 // options.gloryPerPlayer: Glory each attacker earns if the region is taken
+// options.warChest, options.gloryByPlayer: a campaign fought from a war chest (see battleSpoils)
 export const executeAttack = (state, targetRegion, attackingPlayers, randomValue = null, options = {}) => {
   const { players, regions, activeEffects } = state;
-  const gloryPerPlayer = options.gloryPerPlayer || 0;
+  const spoils = battleSpoils(options);
 
   // Calculate Order strength (base + turn bonus + fortress bonus)
   const orderStrength = getOrderDefenseStrength(state, targetRegion);
 
-  // Calculate Pskov strength (attacking, so no fortress bonus for attackers)
-  const pskovStrength = calculateTotalStrength(players, attackingPlayers, activeEffects, state.offices);
+  // Calculate Pskov strength (attacking, so no fortress bonus for attackers; the men the war chest hired)
+  const pskovStrength =
+    calculateTotalStrength(players, attackingPlayers, activeEffects, state.offices) + (options.warChest?.extraStrength || 0);
 
   // Execute battle
   const strengthDiff = pskovStrength - orderStrength;
@@ -232,6 +264,7 @@ export const executeAttack = (state, targetRegion, attackingPlayers, randomValue
     orderStrength,
     participants: attackingPlayers,
     glory: 0,
+    ...spoils.fields,
   };
   const params = { region: targetRegion, chance: result.chancePercent, pskovStrength, orderStrength };
 
@@ -248,8 +281,8 @@ export const executeAttack = (state, targetRegion, attackingPlayers, randomValue
         {
           ...state,
           regions: newRegions,
-          players: awardGlory(players, attackingPlayers, gloryPerPlayer),
-          battleResult: { ...battleResult, type: 'attack_victory', glory: gloryPerPlayer },
+          players: spoils.award(players, attackingPlayers),
+          battleResult: { ...battleResult, type: 'attack_victory', glory: spoils.glory },
         },
         createOutcome('battle.attackVictory', params),
         `VICTORY! ${regionDisplayName} recaptured from the Order! (${result.chancePercent}% chance)`

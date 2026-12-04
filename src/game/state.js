@@ -107,21 +107,71 @@ export const CHURCH_INFLUENCE = 1;
 // The Voevoda leads the host: extra strength in every battle the Voevoda fights
 export const VOEVODA_STRENGTH_BONUS = 5;
 
-// Rule sets. "standard" adds Glory, the Siege of Pskov, the offices and stone churches;
-// "classic" is the game without them.
-export const RULESETS = {
-  standard: {
-    glory: true,
-    siege: true,
-    offices: true,
-    stoneChurches: true,
-    merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+// ---- Rule versions ----
+//
+// A game is played under one version of the rules, chosen when it starts. A published
+// version never changes: changing the rules means adding a new version, so saved games
+// keep the rules they started with and players can go back to a version they preferred.
+// The tests hold published versions still: their rules are compared with a frozen copy,
+// and the snapshot check (node simulate.js --check) replays seeded games of every version.
+// docs/BALANCE.md ("Rule versions") has the steps for adding one.
+//
+// Each version lists the rules that differ between versions; the engine reads them through
+// getRules(state). A rule a version does not list is off, so adding a rule leaves the older
+// versions as they were. Constants no version changes stay constants: when a new version
+// needs one changed, move it into the versions first.
+//
+// Oldest first. A draft is a version still being worked on: the simulator and the tests can
+// play it, but players are not offered it and it is never the default. Names and
+// descriptions for the menu: rules.versions.<id> in the translations.
+export const RULE_VERSIONS = [
+  {
+    id: 'classic',
+    // The game before Glory, the siege and the offices
+    rules: { glory: false, siege: false, offices: false, stoneChurches: false, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER },
   },
-  classic: { glory: false, siege: false, offices: false, stoneChurches: false, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER },
-};
+  {
+    id: 'standard',
+    released: '2026-12-01',
+    // Glory, the Siege of Pskov, the Voevoda and the Posadnik, stone churches; one coin per defender
+    rules: { glory: true, siege: true, offices: true, stoneChurches: true, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD },
+  },
+  {
+    id: 'warchest',
+    draft: true,
+    // The standard rules with a war chest for every battle (src/game/warchest.js): each faction
+    // puts in what it chooses, up to warChestExtra coins more than its own army costs. Spare
+    // coins call up the armies of those who gave too little, then hire men, mercenaryStrength
+    // each. Every coin paid toward a battle that is won earns its payer Glory.
+    rules: {
+      glory: true,
+      siege: true,
+      offices: true,
+      stoneChurches: true,
+      merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+      warChest: true,
+      warChestExtra: 2,
+      mercenaryStrength: 5,
+    },
+  },
+];
 
-// The rules a game is played with. Saves from before a rule existed get it from their
-// rule set (old saves with no rule set at all play the standard rules).
+// Each version's rules, by id
+export const RULESETS = Object.fromEntries(RULE_VERSIONS.map((version) => [version.id, version.rules]));
+
+// The versions players can choose, newest first; new games use the first
+export const PLAYABLE_RULE_VERSIONS = RULE_VERSIONS.filter((version) => !version.draft).reverse();
+export const LATEST_RULES = PLAYABLE_RULE_VERSIONS[0].id;
+
+// A version the engine knows (drafts included), or the latest when it does not know the id
+export const resolveRuleVersion = (id) => (RULE_VERSIONS.some((version) => version.id === id) ? id : LATEST_RULES);
+
+// May players start a game under this version? (known and not a draft)
+export const isPlayableRuleVersion = (id) => PLAYABLE_RULE_VERSIONS.some((version) => version.id === id);
+
+// The rules a game is played with: its version's, then anything the save itself records.
+// Saves from before versions were published have no version and play "standard", the rules
+// of that time, never the latest; a rule they predate comes from their version.
 export const getRules = (state) => ({
   ...(RULESETS[state?.ruleset] || RULESETS.standard),
   ...(state?.rules || {}),
@@ -221,12 +271,12 @@ export const createVecheState = () => ({
 });
 
 // Create complete initial game state
-// options.ruleset: 'standard' (default) or 'classic'
+// options.ruleset: the id of a rule version (RULE_VERSIONS); the latest when missing or unknown
 // options.simultaneousConstruction: every player builds at once (online games)
 export const createInitialGameState = (options = {}) => ({
-  // Rules this game is played with
-  ruleset: options.ruleset === 'classic' ? 'classic' : 'standard',
-  rules: { ...(RULESETS[options.ruleset] || RULESETS.standard) },
+  // Rules this game is played with: the version, and a copy of its rules kept with the save
+  ruleset: resolveRuleVersion(options.ruleset),
+  rules: { ...RULESETS[resolveRuleVersion(options.ruleset)] },
   simultaneousConstruction: Boolean(options.simultaneousConstruction),
 
   // Turn tracking

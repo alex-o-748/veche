@@ -91,7 +91,7 @@ export const useGameStore = create(
     // ============ Game Lifecycle ============
 
     // Initialize a new local game
-    // options.ruleset: 'standard' (Glory and the siege of Pskov) or 'classic'
+    // options.ruleset: the rules version to play (RULE_VERSIONS in src/game/state.js); the latest when missing
     initLocalGame: (aiConfig, options = {}) => {
       set({
         mode: 'local',
@@ -138,11 +138,11 @@ export const useGameStore = create(
 
     // ============ Online Multiplayer Actions ============
 
-    // Create a new online room
-    createRoom: async () => {
+    // Create a new online room. options.ruleset: the rules version its game is played under
+    createRoom: async (options = {}) => {
       try {
         set({ error: null });
-        const roomId = await multiplayer.createRoom();
+        const roomId = await multiplayer.createRoom(options);
         set({ roomId });
         return roomId;
       } catch (error) {
