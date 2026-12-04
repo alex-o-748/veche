@@ -28,6 +28,8 @@ import {
   LATEST_RULES,
   resolveRuleVersion,
   isPlayableRuleVersion,
+  toPledge,
+  getWarChest,
 } from '../src/game/index.js';
 
 const attackCard = eventDeck.find((e) => e.id === 'order_attack_100');
@@ -509,4 +511,108 @@ test('every version players can choose has a name and a description in every lan
       assert.ok(text?.name && text?.desc, `rules.versions.${version.id} needs a name and a desc in ${lang}`);
     }
   }
+});
+
+// ---- The war chest (the draft "warchest" rules) ----
+
+const warchest = (money) => giveMoney(createInitialGameState({ ruleset: 'warchest' }), money);
+
+test('war chest: a vote is coins; yes is one army, no is nothing, and nobody goes past the cap', () => {
+  assert.equal(toPledge(true, 1, 3), 1);
+  assert.equal(toPledge('true', 2, 4), 2);
+  assert.equal(toPledge(false, 1, 3), 0);
+  assert.equal(toPledge(null, 1, 3), 0);
+  assert.equal(toPledge('2', 1, 3), 2);
+  assert.equal(toPledge(9, 1, 3), 3);
+  assert.equal(toPledge(-1, 1, 3), 0);
+  assert.equal(toPledge(1.7, 1, 3), 1);
+  assert.equal(toPledge('lots', 1, 3), 0);
+});
+
+test('war chest: your coins send your army; spare coins call up the others, strongest first, then hire men', () => {
+  // The Merchants send their army and pay for the Commoners', who have nothing; the last coin hires men
+  const chest = getWarChest(warchest([5, 5, 0]), [1, 3, 0], 1);
+  assert.deepEqual(chest.pledges, [1, 3, 0]);
+  assert.deepEqual(chest.armies, [0, 1, 2]);
+  assert.equal(chest.mercenaries, 1);
+  assert.equal(chest.extraStrength, 5);
+  // Nobody pays more than they have, or more than the cap (an army and 2 coins)
+  assert.deepEqual(getWarChest(warchest([2.5, 9, 0]), [3, 9, 1], 1).pledges, [2, 3, 0]);
+  // A spare coin calls up the strongest army first: the Nobles (40) before the Commoners (25)
+  assert.deepEqual(getWarChest(warchest([0, 5, 0]), [0, 2, 0], 1).armies, [0, 1]);
+  // An army weaker than the men its coins would hire stays at home
+  const weak = { ...warchest([5, 0, 5]), activeEffects: [{ type: 'strength_penalty', target: 'Merchants', value: -12, turnsRemaining: 2 }] };
+  const chestWeak = getWarChest(weak, [1, 0, 2], 1);
+  assert.deepEqual(chestWeak.armies, [0, 2]);
+  assert.equal(chestWeak.mercenaries, 1);
+});
+
+test('war chest: a defence is fought with what each put in; every coin of a won battle earns its payer Glory', () => {
+  const state = withAttack(warchest([3, 3, 0]));
+  const won = resolveEvent(state.currentEvent, state, [1, 3, 0], { targetIndex: 0, battleRoll: 0 });
+  assert.equal(won.battleResult.type, 'defense_victory');
+  assert.deepEqual(won.battleResult.participants, [0, 1, 2]);
+  assert.deepEqual(won.players.map((p) => p.money), [2, 0, 0]);
+  assert.deepEqual(won.players.map((p) => p.glory), [1, 3, 0]);
+  assert.deepEqual(won.battleResult.gloryByPlayer, [1, 3, 0]);
+  // All three armies, and 5 strength of hired men
+  const fortress = state.regions[won.battleResult.region].fortress ? 10 : 0;
+  const armies = calculateTotalStrength(state.players, [0, 1, 2], state.activeEffects, state.offices);
+  assert.equal(won.battleResult.pskovStrength, armies + 5 + fortress);
+
+  const lost = resolveEvent(state.currentEvent, state, [1, 3, 0], { targetIndex: 0, battleRoll: 0.999 });
+  assert.equal(lost.battleResult.type, 'defense_defeat');
+  assert.deepEqual(lost.players.map((p) => p.glory), [0, 0, 0]);
+  assert.deepEqual(lost.players.map((p) => p.money), [2, 0, 0]);
+
+  // Yes and no still work: yes is one coin
+  const yesNo = resolveEvent(state.currentEvent, state, [true, false, false], { targetIndex: 0, battleRoll: 0 });
+  assert.deepEqual(yesNo.battleResult.participants, [0]);
+  assert.deepEqual(yesNo.players.map((p) => p.glory), [1, 0, 0]);
+  // Nothing put in: the region is given up
+  assert.equal(resolveEvent(state.currentEvent, state, [0, 0, 0], { targetIndex: 0 }).battleResult.type, 'surrendered');
+});
+
+test('war chest: a pledge is kept as coins, and nobody pledges more than they have', () => {
+  let state = withAttack(warchest([2, 1, 0]));
+  assert.equal(applyAction(state, { type: ActionTypes.VOTE_EVENT, vote: 2 }, 1).error, 'Not enough money');
+  state = applyAction(state, { type: ActionTypes.VOTE_EVENT, vote: '2' }, 0).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_EVENT, vote: true }, 1).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_EVENT, vote: false }, 2).newState;
+  assert.deepEqual(state.eventVotes, [2, 1, 0]);
+});
+
+test('war chest: a campaign marches with the armies its pledges send; Glory by the coins each paid', () => {
+  let state = { ...warchest([5, 1, 5]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).newState;
+  assert.equal(applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 2 }, 1).error, 'Not enough money');
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 4 }, 0).newState; // own army, and 2 to spare
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 1 }, 1).newState; // not an army's worth
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: true }, 2).newState; // own army: 2 coins
+  assert.deepEqual(state.attackVotes, [4, 1, 2]);
+  // 7 coins: three armies (the Merchants' paid from what was spare) and one coin of hired men
+  assert.ok(applyAction(state, { type: ActionTypes.CANCEL_ATTACK }).error);
+
+  const won = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, null, { battleRoll: 0 }).newState;
+  assert.equal(won.regions.bearhill.controller, 'republic');
+  assert.deepEqual(won.battleResult.participants, [0, 1, 2]);
+  assert.equal(won.battleResult.extraStrength, 5);
+  assert.deepEqual(won.players.map((p) => p.glory), [4, 1, 2]);
+  assert.deepEqual(won.players.map((p) => p.money), [1, 0, 3]);
+
+  const lost = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, null, { battleRoll: 0.999 }).newState;
+  assert.deepEqual(lost.players.map((p) => p.glory), [0, 0, 0]);
+  assert.deepEqual(lost.players.map((p) => p.money), [1, 0, 3]);
+});
+
+test('war chest: a campaign whose pledges send no army is called off, and nobody pays', () => {
+  let state = { ...warchest([5, 5, 5]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 1 }, 0).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 0 }, 1).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: false }, 2).newState;
+  const { newState, result } = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK });
+  assert.equal(result.reason, 'insufficient_funds');
+  assert.equal(newState.attackPlanning, null);
+  assert.deepEqual(newState.players.map((p) => p.money), [5, 5, 5]);
 });

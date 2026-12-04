@@ -136,6 +136,24 @@ export const RULE_VERSIONS = [
     // Glory, the Siege of Pskov, the Voevoda and the Posadnik, stone churches; one coin per defender
     rules: { glory: true, siege: true, offices: true, stoneChurches: true, merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD },
   },
+  {
+    id: 'warchest',
+    draft: true,
+    // The standard rules with a war chest for every battle (src/game/warchest.js): each faction
+    // puts in what it chooses, up to warChestExtra coins more than its own army costs. Spare
+    // coins call up the armies of those who gave too little, then hire men, mercenaryStrength
+    // each. Every coin paid toward a battle that is won earns its payer Glory.
+    rules: {
+      glory: true,
+      siege: true,
+      offices: true,
+      stoneChurches: true,
+      merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+      warChest: true,
+      warChestExtra: 2,
+      mercenaryStrength: 5,
+    },
+  },
 ];
 
 // Each version's rules, by id

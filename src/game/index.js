@@ -116,8 +116,12 @@ export {
   executeAttack,
   destroyRandomBuildings,
   awardGlory,
+  awardGloryByPlayer,
   getOrderDefenseStrength,
 } from './combat.js';
+
+// The war chest (rules with warChest): what each faction puts into a battle
+export { warChestCap, toPledge, getWarChest, payPledges } from './warchest.js';
 
 // Events
 export {
