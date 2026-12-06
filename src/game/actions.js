@@ -682,7 +682,7 @@ export const voteOnAttack = (state, playerIndex, vote) => {
 // With a war chest: the armies the pledges send, and the chest itself (warChest).
 export const getAttackFunding = (state) => {
   if (getRules(state).warChest) {
-    const chest = getWarChest(state, state.attackVotes, ATTACK_COST_PER_PLAYER);
+    const chest = getWarChest(state, state.attackVotes, ATTACK_COST_PER_PLAYER, 'campaign');
     return {
       participants: chest.armies,
       costPerParticipant: ATTACK_COST_PER_PLAYER,
@@ -764,7 +764,7 @@ const executeWarChestCampaign = (state, chest, randomValues) => {
 
   const rules = getRules(state);
   const combatResult = executeAttackCombat(
-    { ...state, players: payPledges(state.players, chest.pledges) },
+    { ...state, players: payPledges(state.players, chest.owed) },
     state.attackTarget,
     chest.armies,
     randomValues.battleRoll,

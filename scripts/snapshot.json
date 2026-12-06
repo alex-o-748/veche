@@ -1,6 +1,4512 @@
 [
  {
   "seed": 1,
+  "ruleset": "warcredit",
+  "turns": [
+   {
+    "turn": 1,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000000",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 2,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 3,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1",
+     "income_penalty:all:-0.25:3",
+     "strength_bonus:all:5:3"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 4,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "income_penalty:all:-0.25:2",
+     "strength_bonus:all:5:2",
+     "strength_penalty:all:-5:6"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 5,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "income_penalty:all:-0.25:1",
+     "strength_bonus:all:5:1",
+     "strength_penalty:all:-5:5"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 6,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:4"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 7,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 7,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 2,
+      "bonusPoints": 0,
+      "glory": 7,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 7,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3",
+     "strength_penalty:all:-25:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 8,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101011",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2",
+     "strength_penalty:all:-25:1"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 9,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101011",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 10,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101001",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 11,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.438,
+      "improvements": 1,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101001",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 12,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111111",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 13,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.688,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.688,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.688,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111121",
+     "ostrov": "republic+fort 1010",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V2 P0"
+   },
+   {
+    "turn": 14,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.188,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.188,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 15,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.188,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 13,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Nobles:-15:3"
+    ],
+    "offices": "V2 P0"
+   },
+   {
+    "turn": 15,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.938,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 17,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 15,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic 0001",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Nobles:-15:2"
+    ],
+    "offices": "V2 P0"
+   },
+   {
+    "turn": 16,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.688,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.688,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 18,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.688,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111123",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic 0111",
+     "skrynnitsy": "republic+fort 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Nobles:-15:1"
+    ],
+    "offices": "V2 P0"
+   },
+   {
+    "turn": 17,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.688,
+      "improvements": 7,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.438,
+      "improvements": 6,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 18,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.438,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111124",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic+fort 0001",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:3"
+    ],
+    "offices": "V2 P0"
+   },
+   {
+    "turn": 18,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.688,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.188,
+      "improvements": 7,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 18,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.438,
+      "improvements": 7,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111125",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic+fort 0111",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 19,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.938,
+      "improvements": 9,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.938,
+      "improvements": 8,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 18,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 19,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111126",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic+fort 1111",
+     "gdov": "republic 0001",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:1",
+     "strength_penalty:all:-10:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 20,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.188,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.688,
+      "improvements": 9,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 18,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.688,
+      "improvements": 9,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 19,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111127",
+     "ostrov": "republic+fort 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic+fort 1111",
+     "gdov": "republic 0111",
+     "pechory": "republic 0000",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-10:1"
+    ],
+    "offices": "V1 P0"
+   }
+  ],
+  "result": {
+   "winner": "Nobles",
+   "scores": [
+    [
+     "Nobles",
+     37
+    ],
+    [
+     "Merchants",
+     35.4
+    ],
+    [
+     "Commoners",
+     35
+    ]
+   ]
+  },
+  "draft": true
+ },
+ {
+  "seed": 2,
+  "ruleset": "warcredit",
+  "turns": [
+   {
+    "turn": 1,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000000",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 2,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-7:2"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 3,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101011",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-7:1",
+     "strength_penalty:all:-10:2"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 4,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111121",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-10:1",
+     "strength_penalty:Merchants:-10:3"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 5,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic 1010",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Merchants:-10:2"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 6,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.75,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.75,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic 1010",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Merchants:-10:1",
+     "strength_penalty:all:-25:2"
+    ],
+    "offices": "V1 P2"
+   },
+   {
+    "turn": 7,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111132",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "order 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-25:1"
+    ],
+    "offices": "V1 P2"
+   },
+   {
+    "turn": 8,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.75,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111132",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "order 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 9,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111133",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1010",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 10,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.5,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111133",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1010",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 11,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 4,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 2,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111143",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 12,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.5,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 5.75,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.5,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111144",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic 1010",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 13,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.25,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.5,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 7,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.25,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 7,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111154",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:6"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 14,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 4.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111155",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1010",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:5"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 15,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 5.5,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111156",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:4",
+     "income_penalty:all:0.25:3",
+     "strength_penalty:Commoners:-12:3"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 16,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 4.75,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 12,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 10,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.75,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111157",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3",
+     "income_penalty:all:0.25:2",
+     "strength_penalty:Commoners:-12:2"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 17,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 5.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 13,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 10,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111167",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2",
+     "income_penalty:all:0.25:1",
+     "strength_penalty:Commoners:-12:1"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 18,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 10,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 14,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 10,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 14,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111177",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "republic 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1",
+     "strength_penalty:all:-5:3"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 19,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.75,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 12,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 2,
+      "improvements": 14,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.75,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111177",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "republic 0101"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 20,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 12,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.75,
+      "improvements": 14,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111177",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1"
+    ],
+    "offices": "V0 P1"
+   }
+  ],
+  "result": {
+   "winner": "Merchants",
+   "scores": [
+    [
+     "Merchants",
+     33.65
+    ],
+    [
+     "Nobles",
+     33
+    ],
+    [
+     "Commoners",
+     33
+    ]
+   ]
+  },
+  "draft": true
+ },
+ {
+  "seed": 1,
+  "ruleset": "wartax",
+  "turns": [
+   {
+    "turn": 1,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000000",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 2,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 3,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1",
+     "income_penalty:all:-0.25:3",
+     "strength_bonus:all:5:3"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 4,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.5,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "income_penalty:all:-0.25:2",
+     "strength_bonus:all:5:2",
+     "strength_penalty:all:-5:6"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 5,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.188,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "income_penalty:all:-0.25:1",
+     "strength_bonus:all:5:1",
+     "strength_penalty:all:-5:5"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 6,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": -0.562,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:4"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 7,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.438,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101010",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3",
+     "strength_penalty:all:-25:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 8,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": -0.562,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111111",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2",
+     "strength_penalty:all:-25:1"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 9,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.188,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.188,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.188,
+      "improvements": 1,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011111",
+     "ostrov": "republic+fort 0000",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 10,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.938,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 7.938,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 2,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.688,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111111",
+     "ostrov": "republic+fort 0010",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 11,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.688,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.438,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111121",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-15:5",
+     "income_penalty:all:-0.5:5"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 12,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 5,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 4.688,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 5,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.438,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 5,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-15:4",
+     "income_penalty:all:-0.5:4"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 13,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": -0.312,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.438,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111132",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-15:3",
+     "income_penalty:all:-0.5:3"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 14,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.063,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.938,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.563,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 8,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-15:2",
+     "income_penalty:all:-0.5:2",
+     "strength_penalty:all:-7:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 15,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.812,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.063,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 10,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.563,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 10,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "republic 0001",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-15:1",
+     "income_penalty:all:-0.5:1",
+     "strength_penalty:all:-7:1"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 16,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.562,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.313,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.563,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "republic 0001",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 17,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.312,
+      "improvements": 5,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.563,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.563,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "republic 0001",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:3"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 18,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.062,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.813,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.563,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 19,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.062,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.813,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.313,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 12,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Commoners:-12:1",
+     "strength_penalty:all:-10:2"
+    ],
+    "offices": "V1 P0"
+   },
+   {
+    "turn": 20,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.062,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 14,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.813,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 0.333,
+      "glory": 14,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.063,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0.333,
+      "glory": 14,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 011122",
+     "ostrov": "republic+fort 1011",
+     "izborsk": "order 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "order 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-10:1"
+    ],
+    "offices": "V1 P0"
+   }
+  ],
+  "result": {
+   "winner": "Nobles",
+   "scores": [
+    [
+     "Nobles",
+     24.333333333333332
+    ],
+    [
+     "Merchants",
+     24.233333333333334
+    ],
+    [
+     "Commoners",
+     17.333333333333332
+    ]
+   ]
+  },
+  "draft": true
+ },
+ {
+  "seed": 2,
+  "ruleset": "wartax",
+  "turns": [
+   {
+    "turn": 1,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000000",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 2,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 0,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 000010",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-7:2"
+    ],
+    "offices": "V- P-"
+   },
+   {
+    "turn": 3,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 1,
+      "religiousBuildings": 0,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 101011",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-7:1",
+     "strength_penalty:all:-10:2"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 4,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.25,
+      "improvements": 2,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111121",
+     "ostrov": "republic 0000",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "republic 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-10:1",
+     "strength_penalty:Merchants:-10:3"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 5,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.5,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 0,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic 1010",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Merchants:-10:2"
+    ],
+    "offices": "V1 P-"
+   },
+   {
+    "turn": 6,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.75,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.25,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.75,
+      "improvements": 3,
+      "religiousBuildings": 1,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111122",
+     "ostrov": "republic 1010",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:Merchants:-10:1",
+     "strength_penalty:all:-25:2"
+    ],
+    "offices": "V1 P2"
+   },
+   {
+    "turn": 7,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 0
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 1,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111132",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "order 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-25:1"
+    ],
+    "offices": "V1 P2"
+   },
+   {
+    "turn": 8,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 1.75,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 1,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 4,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 0,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111132",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 0000",
+     "skrynnitsy": "order 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 9,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 0,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 0,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 2,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111133",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1010",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 10,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.5,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 1,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.5,
+      "improvements": 5,
+      "religiousBuildings": 2,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 3,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111133",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1010",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P2"
+   },
+   {
+    "turn": 11,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 4,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 2,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 6,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111143",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic 0000",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 12,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.5,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     },
+     {
+      "faction": "Merchants",
+      "money": 5.75,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1.5,
+      "improvements": 7,
+      "religiousBuildings": 3,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111144",
+     "ostrov": "republic 1111",
+     "izborsk": "republic 1111",
+     "skrynnitsy": "republic 1010",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 13,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.25,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 4,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.5,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 7,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.25,
+      "improvements": 8,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 7,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111154",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 0000",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:6"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 14,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 0,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 5.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 9,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 1,
+      "improvements": 9,
+      "religiousBuildings": 4,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111155",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1010",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:5"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 15,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 6.5,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 9,
+      "prestige": 4
+     },
+     {
+      "faction": "Commoners",
+      "money": 2,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111156",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:4",
+     "income_penalty:all:0.25:3",
+     "strength_penalty:Commoners:-12:3"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 16,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 2.75,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 6,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.25,
+      "improvements": 12,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 9,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 0.75,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 9,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111157",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "order 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:3",
+     "income_penalty:all:0.25:2",
+     "strength_penalty:Commoners:-12:2"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 17,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 3,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 8,
+      "prestige": 4
+     },
+     {
+      "faction": "Merchants",
+      "money": -1.5,
+      "improvements": 13,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 11,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 2.5,
+      "improvements": 10,
+      "religiousBuildings": 5,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111167",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "republic 0000",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2",
+     "income_penalty:all:0.25:1",
+     "strength_penalty:Commoners:-12:1"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 18,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1.25,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 8,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 2,
+      "improvements": 13,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 11,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 3.75,
+      "improvements": 11,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111167",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "republic 0101",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1",
+     "strength_penalty:all:-5:3"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 19,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": -0.5,
+      "improvements": 12,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 11,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 0.5,
+      "improvements": 14,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 14,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 2,
+      "improvements": 12,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 14,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111177",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic 1111",
+     "gdov": "republic 1111",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:2"
+    ],
+    "offices": "V0 P1"
+   },
+   {
+    "turn": 20,
+    "gameOver": false,
+    "players": [
+     {
+      "faction": "Nobles",
+      "money": 1,
+      "improvements": 12,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 13,
+      "prestige": 6
+     },
+     {
+      "faction": "Merchants",
+      "money": 2.25,
+      "improvements": 14,
+      "religiousBuildings": 7,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 3,
+      "bonusPoints": 1,
+      "glory": 16,
+      "prestige": 6
+     },
+     {
+      "faction": "Commoners",
+      "money": 3.5,
+      "improvements": 12,
+      "religiousBuildings": 6,
+      "weapons": 2,
+      "armor": 2,
+      "expeditions": 0,
+      "bonusPoints": 0,
+      "glory": 16,
+      "prestige": 2
+     }
+    ],
+    "regions": {
+     "pskov": "republic+fort 111177",
+     "ostrov": "republic 1111",
+     "izborsk": "republic+fort 1111",
+     "skrynnitsy": "republic+fort 1111",
+     "gdov": "republic 1111",
+     "pechory": "republic 1111",
+     "bearhill": "order 0000"
+    },
+    "effects": [
+     "strength_penalty:all:-5:1",
+     "strength_penalty:all:-10:2"
+    ],
+    "offices": "V0 P1"
+   }
+  ],
+  "result": {
+   "winner": "Nobles",
+   "scores": [
+    [
+     "Nobles",
+     37
+    ],
+    [
+     "Merchants",
+     36.65
+    ],
+    [
+     "Commoners",
+     36
+    ]
+   ]
+  },
+  "draft": true
+ },
+ {
+  "seed": 1,
   "ruleset": "warchest",
   "turns": [
    {

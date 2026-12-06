@@ -74,10 +74,10 @@ export const eventTypes = {
 
       // With a war chest each faction put in what it chose (a coin sends an army)
       if (rules.warChest) {
-        const chest = getWarChest(state, votes, cost);
+        const chest = getWarChest(state, votes, cost, 'defence');
         if (chest.armies.length === 0) return surrenderRegion(state, targetRegion);
         return executeBattle(
-          { ...state, players: payPledges(state.players, chest.pledges) },
+          { ...state, players: payPledges(state.players, chest.owed) },
           scaledOrderStrength,
           targetRegion,
           chest.armies,

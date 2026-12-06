@@ -83,6 +83,51 @@ With Glory, the siege and the offices, everyone cooperating (6,000 games each):
 | ×0.7 | 26% | 34% | — |
 | ×0.75 | 23% | 42% | — |
 
+## Drafts in progress
+
+Three draft versions replace the flat "1 coin per defender" with a war chest: each faction
+puts in what it chooses, a coin fields its own army, spare coins hire men at 5 strength each,
+and every coin put into a battle that is won earns its payer 1 Glory. They differ only in how
+much a faction is *obliged* to put in, which turns out to be the whole ballgame:
+
+| Draft | The obligation |
+|---|---|
+| `warchest` | None. Each faction gives what it likes. |
+| `wartax` | The Veche's level, the middle of the three votes, binds everyone; a faction may go above it. |
+| `warcredit` | Every army is called up to defend the city and billed to its faction whatever it voted; a faction that cannot pay owes ½ coin more. Marching out on campaign stays voluntary. |
+
+**The test that matters: does keeping no coin back pay?** One faction spends every coin on
+buildings, keeping nothing for a defence (`--forgetful=`); the figure is its win rate against
+the same faction playing normally, over 6,000 games.
+
+| Keeping no reserve | standard | warchest | wartax | warcredit |
+|---|---|---|---|---|
+| Nobles | +0.7 | +13.1 | +10.3 | **−0.9** |
+| Merchants | +9.6 | +20.0 | +11.2 | **+3.8** |
+| Commoners | +4.5 | +15.9 | +7.6 | **−2.0** |
+| Pskov falls (Nobles forget) | 38.3% | 27.1% | 9.9% | **12.0%** |
+
+A free dial on a shared effort is worth a lot: under `warchest` a faction gains 13–20 points
+by letting the others pay, because its defection drags the odds down until a coin of Glory is
+worth less than a coin of building, and the loyal factions keep paying anyway. `wartax` binds
+everyone to the level but its debt is interest-free, so spending first and paying later is
+still free money. `warcredit` is the one that lands: the cost of forgetting falls on the
+faction that forgot, and the game no longer collapses when one player is careless
+(Pskov falls 12% instead of 38%).
+
+The credit penalty is the dial (`armyCredit`, `--set=armyCredit=`): at 0 forgetting still pays
+(+13), at 1 it is punished hard (−10), at ½ it costs about a point — thrift matters without
+the rote "always keep exactly 1 coin".
+
+Still open under `warcredit`: Merchants who only build gain +20 points, because their
+buildings sit inside Pskov and survive the regions falling. That is a pre-existing Merchant
+problem (+11 under the standard rules), not something the war chest introduced.
+
+```bash
+node simulate.js 6000 --rules=warcredit --forgetful=Nobles
+node simulate.js 6000 --rules=warcredit --set=armyCredit=1 --builder=Merchants
+```
+
 ## Rule versions
 
 A game is played under one version of the rules, chosen when it starts: the Rules list in
@@ -130,6 +175,11 @@ node simulate.js 6000 --rules=classic --never-pay=Merchants   # another version 
 node simulate.js 6000 --never-bid=Nobles     # one faction never makes an election offer
 node simulate.js 6000 --all-in=Merchants     # one faction offers every coin in every election
 node simulate.js 6000 --merchant-vp=0.7 --glory=0.5   # try other tuning values
+node simulate.js 6000 --warrior=Nobles        # one faction puts all it may into every battle
+node simulate.js 6000 --builder=Merchants    # one faction builds with every coin, pays for little
+node simulate.js 6000 --forgetful=Commoners  # one faction keeps no coin back for a defence
+node simulate.js 6000 --rules=warcredit --set=armyCredit=1   # override a rule for one run
+node simulate.js 6000 --json                 # the results as one line of JSON
 node simulate.js --record    # record the games of drafts and new versions
 node simulate.js --record --force   # re-record every version (a change that is not a rule change)
 ```

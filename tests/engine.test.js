@@ -616,3 +616,68 @@ test('war chest: a campaign whose pledges send no army is called off, and nobody
   assert.equal(newState.attackPlanning, null);
   assert.deepEqual(newState.players.map((p) => p.money), [5, 5, 5]);
 });
+
+// ---- The draft versions that oblige a faction to pay ----
+
+const underRules = (id, money) => giveMoney(createInitialGameState({ ruleset: id }), money);
+
+test('war tax: the Veche is held to the middle vote, and a faction may go above it', () => {
+  const state = withAttack(underRules('wartax', [5, 5, 5]));
+  const chest = getWarChest(state, [0, 2, 3], 1, 'defence');
+  assert.equal(chest.tax, 2);
+  // The one who wanted nothing still pays the level; the one who wanted more pays more
+  assert.deepEqual(chest.pledges, [2, 2, 3]);
+  assert.deepEqual(chest.owed, [2, 2, 3]);
+  assert.deepEqual(chest.armies, [0, 1, 2]);
+  assert.equal(chest.mercenaries, 4);
+
+  const won = resolveEvent(state.currentEvent, state, [0, 2, 3], { targetIndex: 0, battleRoll: 0 });
+  assert.deepEqual(won.players.map((p) => p.money), [3, 3, 2]);
+  assert.deepEqual(won.players.map((p) => p.glory), [2, 2, 3]);
+});
+
+test('war tax: a faction with nothing pays the level out of its income, and nobody resists at level 0', () => {
+  const state = withAttack(underRules('wartax', [0, 5, 5]));
+  const after = resolveEvent(state.currentEvent, state, [0, 2, 2], { targetIndex: 0, battleRoll: 0 });
+  assert.equal(after.battleResult.type, 'defense_victory');
+  assert.equal(after.players[0].money, -2);
+  assert.deepEqual(after.players.map((p) => p.glory), [2, 2, 2]);
+  // Two factions against: the level is 0 and the region is given up, at no cost to anyone
+  const givenUp = resolveEvent(state.currentEvent, state, [3, 0, 0], { targetIndex: 0 });
+  assert.equal(givenUp.battleResult.type, 'surrendered');
+  assert.deepEqual(givenUp.players.map((p) => p.money), [0, 5, 5]);
+});
+
+test('the levy: every army defends the city whatever its faction voted, and is billed for it', () => {
+  const state = withAttack(underRules('warcredit', [3, 3, 0]));
+  const chest = getWarChest(state, [1, false, false], 1, 'defence');
+  assert.deepEqual(chest.pledges, [1, 1, 1]);
+  // The faction with an empty purse owes the army's cost and the credit on top
+  assert.deepEqual(chest.owed, [1, 1, 1.5]);
+  assert.deepEqual(chest.armies, [0, 1, 2]);
+
+  const won = resolveEvent(state.currentEvent, state, [1, false, false], { targetIndex: 0, battleRoll: 0 });
+  assert.equal(won.battleResult.type, 'defense_victory');
+  assert.deepEqual(won.players.map((p) => p.money), [2, 2, -1.5]);
+  // Glory follows the coins put in, not the credit penalty
+  assert.deepEqual(won.players.map((p) => p.glory), [1, 1, 1]);
+});
+
+test('the levy: nobody is called up when no faction means to resist', () => {
+  const state = withAttack(underRules('warcredit', [3, 3, 3]));
+  const after = resolveEvent(state.currentEvent, state, [0, 0, 0], { targetIndex: 0 });
+  assert.equal(after.battleResult.type, 'surrendered');
+  assert.deepEqual(after.players.map((p) => p.money), [3, 3, 3]);
+});
+
+test('the levy: marching out stays voluntary, so a campaign bills nobody who stayed home', () => {
+  let state = { ...underRules('warcredit', [5, 5, 5]), phase: 'veche' };
+  state = applyAction(state, { type: ActionTypes.INITIATE_ATTACK, targetRegion: 'bearhill' }).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 2 }, 0).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 2 }, 1).newState;
+  state = applyAction(state, { type: ActionTypes.VOTE_ATTACK, vote: 0 }, 2).newState;
+  const won = applyAction(state, { type: ActionTypes.EXECUTE_ATTACK }, null, { battleRoll: 0 }).newState;
+  assert.deepEqual(won.battleResult.participants, [0, 1]);
+  assert.deepEqual(won.players.map((p) => p.money), [3, 3, 5]);
+  assert.deepEqual(won.players.map((p) => p.glory), [2, 2, 0]);
+});

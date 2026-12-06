@@ -154,6 +154,42 @@ export const RULE_VERSIONS = [
       mercenaryStrength: 5,
     },
   },
+  {
+    id: 'wartax',
+    draft: true,
+    // The war chest, with the Veche's level binding everyone: the tax is the middle of the
+    // three votes, so a faction is held to the level it voted for and may go above it for
+    // more Glory. A faction with nothing pays it from its income (its money goes below zero).
+    rules: {
+      glory: true,
+      siege: true,
+      offices: true,
+      stoneChurches: true,
+      merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+      warChest: true,
+      warChestExtra: 2,
+      mercenaryStrength: 5,
+      warTax: true,
+    },
+  },
+  {
+    id: 'warcredit',
+    draft: true,
+    // The war chest, with every army called up to defend the city whatever its faction voted
+    // and billed to it; a faction that cannot pay owes armyCredit more. Campaigns stay
+    // voluntary: marching out is the Veche's choice, defending the city is not.
+    rules: {
+      glory: true,
+      siege: true,
+      offices: true,
+      stoneChurches: true,
+      merchantVpMultiplier: MERCHANT_VP_MULTIPLIER_STANDARD,
+      warChest: true,
+      warChestExtra: 2,
+      mercenaryStrength: 5,
+      armyCredit: 0.5,
+    },
+  },
 ];
 
 // Each version's rules, by id

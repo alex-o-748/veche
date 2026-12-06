@@ -188,22 +188,38 @@ const decideDefenseVote = (state, playerIndex, event) => {
  * for the armies of factions that cannot pay for theirs, and hires men while the odds look
  * poor (or whenever Pskov itself may be struck). In the last turns it puts in what it can
  * spare for the Glory.
+ *
+ * Under a war tax the vote is the level the AI would hold every faction to, so each coin it
+ * votes for is three in the chest; under the levy its own army marches whatever it votes,
+ * so it never pays to cover another faction's.
  */
 const decideDefensePledge = (state, playerIndex, event) => {
   const rules = getRules(state);
   const cost = event.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
   const most = Math.min(warChestCap(rules, cost), Math.floor(state.players[playerIndex].money));
+  const threatened = isPskovThreatened(state.regions, rules);
+  // Every army in the field (the others pay for theirs, or are called up), against the Order
+  const strength = calculateTotalStrength(state.players, [0, 1, 2], state.activeEffects, state.offices);
+  const order = event.orderStrength + getOrderTurnBonus(state.turn);
+  const coinStrength = rules.mercenaryStrength || 0;
+
+  if (rules.warTax) {
+    // At a level of L every faction gives L, so the chest hires 3(L − cost) coins of men
+    const odds = (level) => getVictoryChance(strength + Math.max(0, 3 * (level - cost)) * coinStrength - order);
+    if (most < cost) return Math.max(0, most);
+    if (state.turn >= LATE_GAME_TURN) return most;
+    let level = cost;
+    while (level < most && (threatened || odds(level) < WAR_CHEST_TARGET_CHANCE)) level++;
+    return level;
+  }
+
   if (most < cost) return 0;
 
   // Our own army, and the armies of those who cannot pay for theirs
-  const broke = [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
+  const broke = rules.armyCredit != null ? 0 : [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
   let pledge = Math.min(most, cost * (1 + broke));
 
-  // Every army in the field (the others pay for theirs, or are called up), against the Order
-  const strength = calculateTotalStrength(state.players, [0, 1, 2], state.activeEffects, state.offices);
-  const odds = (hired) =>
-    getVictoryChance(strength + hired * (rules.mercenaryStrength || 0) - event.orderStrength - getOrderTurnBonus(state.turn));
-  const threatened = isPskovThreatened(state.regions, rules);
+  const odds = (hired) => getVictoryChance(strength + hired * coinStrength - order);
   for (let hired = 0; pledge < most && (threatened || odds(hired) < WAR_CHEST_TARGET_CHANCE); hired++) pledge++;
 
   return state.turn >= LATE_GAME_TURN ? most : pledge;
@@ -359,11 +375,13 @@ export const decideAttackVote = (state, playerIndex) => {
  * who cannot pay for theirs, and all it can spare to lift a siege of Pskov or late in the game.
  */
 const decideCampaignPledge = (state, playerIndex) => {
+  const rules = getRules(state);
   const cost = ATTACK_COST_PER_PLAYER;
-  const most = Math.min(warChestCap(getRules(state), cost), Math.floor(state.players[playerIndex].money));
+  const most = Math.min(warChestCap(rules, cost), Math.floor(state.players[playerIndex].money));
   if (most < cost) return 0;
   if ((state.attackTarget && isSiegeBase(state, state.attackTarget)) || state.turn >= LATE_GAME_TURN) return most;
-  const broke = [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
+  // A war tax binds every faction to the level, so there is no unpaid army to cover
+  const broke = rules.warTax ? 0 : [0, 1, 2].filter((i) => i !== playerIndex && state.players[i].money < cost).length;
   return Math.min(most, cost * (1 + broke));
 };
 
