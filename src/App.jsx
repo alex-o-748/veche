@@ -950,6 +950,15 @@ const PskovGame = ({ onMenu }) => {
             </div>
           </div>
 
+          {/* Combined strength: what the Republic fields if every faction fights */}
+          <span
+            className="text-parchment-300 text-sm font-medium whitespace-nowrap flex-shrink-0 lining-nums tabular-nums"
+            title={t('game.totalStrength')}
+            aria-label={`${t('game.totalStrength')}: ${calculateTotalPskovStrength(gameState.players.map((_, i) => i))}`}
+          >
+            ⚔ <AnimatedNumber value={calculateTotalPskovStrength(gameState.players.map((_, i) => i))} format={(n) => Math.round(n)} />
+          </span>
+
           {/* Phase Pills (resources phase is auto-skipped, so hide it).
               Below lg they get their own row so the header never overflows. */}
           {!isGameOver && (

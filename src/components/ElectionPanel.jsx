@@ -125,7 +125,7 @@ export const ElectionPanel = ({ gameState, canControl, onBid, onDecideTie, rende
                             onClick={() => onBid(index, 0)}
                             className="w-full px-3 py-1.5 rounded text-xs font-medium btn-secondary"
                           >
-                            {influence > 0 ? t('offices.offerChurchesOnly') : t('offices.offerNothing')}
+                            {t('offices.offerNothing')}
                           </button>
                           {OFFER_STEPS.filter((amount) => amount <= maxOffer).map((amount) => (
                             <button key={amount} onClick={() => onBid(index, amount)} className="w-full px-3 py-1.5 text-xs btn-accent">
