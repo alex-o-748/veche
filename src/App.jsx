@@ -16,6 +16,7 @@ import { loadSave, restoreSave } from './store/save';
 import { MainMenu, Lobby, FactionScreen, GameMap, DiscussionPanel, HowToPlay } from './components';
 import { ElectionPanel } from './components/ElectionPanel';
 import { OfficeIcon } from './components/OfficeIcon';
+import { PledgePicker } from './components/PledgePicker';
 
 // Import discussion service
 import { requestDiscussion } from './services/discussion';
@@ -73,6 +74,10 @@ import {
   getAvailableBuildings as getAvailableBuildingsPure,
   getAttackFunding,
   getFortressFunding,
+
+  // The war chest (the draft rules): what each faction puts into a battle
+  getWarChest,
+  warChestCap,
 
   // AI
   decideConstruction,
@@ -628,6 +633,13 @@ const PskovGame = ({ onMenu }) => {
 
   // Glory each contributor earned in the battle just fought: chips on the battle report
   const gloryChips = (br) => {
+    // The war chest pays Glory by the coins each faction put in, not per fighter
+    if (br?.gloryByPlayer) {
+      const chips = br.gloryByPlayer
+        .map((amount, i) => ({ faction: gameState.players[i].faction, amount }))
+        .filter((chip) => chip.amount > 0);
+      return chips.length ? chips : undefined;
+    }
     if (!br?.glory || !br.participants?.length) return undefined;
     return br.participants.map((i) => ({ faction: gameState.players[i].faction, amount: br.glory }));
   };
@@ -829,6 +841,33 @@ const PskovGame = ({ onMenu }) => {
   const strengthOf = (indices) => calculateTotalPskovStrength(indices);
   const chanceFor = (ours, theirs) => getVictoryChance(ours - theirs);
   const votersFor = (votes) => votes.map((v, i) => (v === true ? i : -1)).filter((i) => i >= 0);
+
+  // ---- The war chest (the draft rules): coins instead of yes/no ----
+  // What the votes so far would buy. Votes not yet cast count as nothing offered.
+  const chestFor = (votes, armyCost, kind) =>
+    rules.warChest ? getWarChest(gameState, votes.map((v) => v ?? 0), armyCost, kind) : null;
+  // Who would fight and how strong they would be, under either set of rules
+  const forecastFor = (votes, armyCost, kind) => {
+    const chest = chestFor(votes, armyCost, kind);
+    const fighters = chest ? chest.armies : votersFor(votes);
+    return { fighters, chest, ours: strengthOf(fighters) + (chest?.extraStrength || 0) };
+  };
+  // The levy: under warcredit a faction's own army defends the city whatever it votes
+  const levyFor = (kind) => (rules.armyCredit != null && kind === 'defence' ? DEFENSE_COST_PER_PLAYER : 0);
+  // "3 armies · 2 hired men (+10)": what the coins offered so far have bought
+  const chestNote = (chest) => {
+    if (!chest) return null;
+    const parts = [t('warchest.armiesInField', { count: chest.armies.length })];
+    if (chest.mercenaries > 0) {
+      parts.push(t('warchest.menHired', { count: chest.mercenaries, strength: chest.extraStrength }));
+    }
+    if (chest.calledUp.length > 0) {
+      parts.push(t('warchest.calledUp', {
+        factions: chest.calledUp.map((i) => t(`factions.${gameState.players[i].faction}`)).join(' & '),
+      }));
+    }
+    return parts.join(' · ');
+  };
   // "The Voevoda leads: +5" when the Voevoda is among those fighting
   const voevodaNote = (fighters) =>
     getVoevodaBonus(gameState.offices, fighters) > 0 ? t('offices.voevodaLeads', { bonus: VOEVODA_STRENGTH_BONUS }) : null;
@@ -1770,8 +1809,21 @@ const PskovGame = ({ onMenu }) => {
                 <div>
                   <p className="text-sm text-ink-light mb-3">{(() => {
                     const { strength, level } = getOrderAttackInfo(gameState.currentEvent);
-                    return t(`game.orderAttackBody.${level}`, { strength, cost: gameState.currentEvent.minCostPerPlayer || 1 });
+                    const cost = gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
+                    if (rules.warChest) {
+                      return coinify(t(`warchest.orderAttackBody.${level}`, { strength, cap: warChestCap(rules, cost) }));
+                    }
+                    return t(`game.orderAttackBody.${level}`, { strength, cost });
                   })()}</p>
+                  {/* The levy takes a faction's army whatever it offers, so say so before anyone chooses */}
+                  {rules.armyCredit != null && (
+                    <p className="text-sm text-ink-light mb-3">
+                      {coinify(t('warchest.levyExplainer', {
+                        cost: fmtCoins(gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER, i18n.language),
+                        credit: fmtCoins((gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER) + rules.armyCredit, i18n.language),
+                      }))}
+                    </p>
+                  )}
                   {getOrderAttackTargets(gameState.regions, rules).includes('pskov') && (
                     <p className="text-sm font-semibold text-war mb-3" role="alert">{t('siege.pskovInReach')}</p>
                   )}
@@ -1781,12 +1833,26 @@ const PskovGame = ({ onMenu }) => {
                       const hasDecided = gameState.eventVotes[index] !== null;
                       const canAfford = player.money >= gameState.currentEvent.minCostPerPlayer;
                       const isCurrentPlayer = mode === 'online' ? index === playerId : !aiPlayers[index];
+                      const defenceCost = gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
 
                       return (
                         <div key={index} className={voteColumnClass(index)}>
                           {renderVoteHeader(index)}
 
-                          {isCurrentPlayer ? (
+                          {isCurrentPlayer && rules.warChest ? (
+                            <PledgePicker
+                              value={gameState.eventVotes[index]}
+                              cap={warChestCap(rules, defenceCost)}
+                              armyCost={defenceCost}
+                              money={player.money}
+                              levy={levyFor('defence')}
+                              creditPenalty={rules.armyCredit || 0}
+                              gloryPerCoin={rules.glory ? GLORY_PER_COIN : 0}
+                              mercenaryStrength={rules.mercenaryStrength || 0}
+                              disabled={hasDecided}
+                              onPick={(pledged) => voteOnEvent(index, pledged)}
+                            />
+                          ) : isCurrentPlayer ? (
                             <div className="space-y-1.5">
                               <button
                                 onClick={() => voteOnEvent(index, true)}
@@ -1824,14 +1890,35 @@ const PskovGame = ({ onMenu }) => {
                             </div>
                           ) : (
                             <div className="text-xs text-ink-muted italic py-1">
-                              {hasDecided ? (
-                                gameState.eventVotes[index] === true ? (
-                                  <span className="text-good font-medium">{t('game.defending')}</span>
-                                ) : (
-                                  <span className="text-war font-medium">{t('game.surrendering')}</span>
-                                )
-                              ) : (
+                              {!hasDecided ? (
                                 <span>{t('events.waitingToDecide')}</span>
+                              ) : rules.warChest ? (
+                                (() => {
+                                  const chest = chestFor(gameState.eventVotes, defenceCost, 'defence');
+                                  const put = Number(gameState.eventVotes[index]) || 0;
+                                  const billed = chest ? chest.owed[index] : put;
+                                  if (put > 0) {
+                                    return (
+                                      <span className="text-good font-medium not-italic lining-nums tabular-nums">
+                                        {fmtCoins(put, i18n.language)}<CoinIcon />
+                                      </span>
+                                    );
+                                  }
+                                  return (
+                                    <span className="text-war font-medium">
+                                      {t('warchest.offeredNothing')}
+                                      {billed > 0 && (
+                                        <span className="block not-italic text-ink-muted font-normal lining-nums tabular-nums">
+                                          {t('warchest.billed')} {fmtCoins(billed, i18n.language)}<CoinIcon />
+                                        </span>
+                                      )}
+                                    </span>
+                                  );
+                                })()
+                              ) : gameState.eventVotes[index] === true ? (
+                                <span className="text-good font-medium">{t('game.defending')}</span>
+                              ) : (
+                                <span className="text-war font-medium">{t('game.surrendering')}</span>
                               )}
                             </div>
                           )}
@@ -1842,7 +1929,10 @@ const PskovGame = ({ onMenu }) => {
 
                   {(() => {
                     const { strength: orderStrength } = getOrderAttackInfo(gameState.currentEvent);
-                    const ours = strengthOf(votersFor(gameState.eventVotes));
+                    const defenceCost = gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
+                    const { fighters, chest, ours } = forecastFor(gameState.eventVotes, defenceCost, 'defence');
+                    const notes = [t('battle.fortressNote'), voevodaNote(fighters)];
+                    if (chest) notes.push(chestNote(chest));
                     return (
                       <div className="mb-4">
                         <BattleReport
@@ -1850,7 +1940,7 @@ const PskovGame = ({ onMenu }) => {
                           ours={ours}
                           theirs={orderStrength}
                           chance={chanceFor(ours, orderStrength)}
-                          note={[t('battle.fortressNote'), voevodaNote(votersFor(gameState.eventVotes))].filter(Boolean).join(' · ')}
+                          note={notes.filter(Boolean).join(' · ')}
                         />
                       </div>
                     );
@@ -1860,7 +1950,9 @@ const PskovGame = ({ onMenu }) => {
                     <div className="text-center">
                       <p className="text-sm text-ink-light mb-2">
                         {(() => {
-                          const defenders = getDefenders(gameState, gameState.eventVotes, gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER);
+                          const cost = gameState.currentEvent.minCostPerPlayer || DEFENSE_COST_PER_PLAYER;
+                          const chest = chestFor(gameState.eventVotes, cost, 'defence');
+                          const defenders = chest ? chest.armies : getDefenders(gameState, gameState.eventVotes, cost);
                           return defenders.length > 0 ? t('events.defendersReady', { count: defenders.length }) : t('events.noDefenders');
                         })()}
                       </p>
@@ -1985,10 +2077,11 @@ const PskovGame = ({ onMenu }) => {
               {(() => {
                 const target = gameState.regions[gameState.attackTarget];
                 const orderStrength = getOrderDefenseStrength(gameState, gameState.attackTarget);
-                const ours = strengthOf(votersFor(gameState.attackVotes));
+                const { fighters, chest, ours } = forecastFor(gameState.attackVotes, ATTACK_COST_PER_PLAYER, 'campaign');
                 const notes = [
                   target?.fortress && t('battle.orderFortressNote'),
-                  voevodaNote(votersFor(gameState.attackVotes)),
+                  voevodaNote(fighters),
+                  chest && chestNote(chest),
                 ].filter(Boolean);
                 return (
                   <div className="mb-3">
@@ -2009,6 +2102,38 @@ const PskovGame = ({ onMenu }) => {
                   const canAfford = player.money >= ATTACK_COST_PER_PLAYER;
                   // AI factions vote on their own; only your own faction's buttons are clickable
                   const canControl = mode === 'online' ? index === playerId : !aiPlayers[index];
+
+                  if (rules.warChest) {
+                    return (
+                      <div key={index} className={voteColumnClass(index)}>
+                        {renderVoteHeader(index)}
+                        {canControl ? (
+                          <PledgePicker
+                            value={gameState.attackVotes[index]}
+                            cap={warChestCap(rules, ATTACK_COST_PER_PLAYER)}
+                            armyCost={ATTACK_COST_PER_PLAYER}
+                            money={player.money}
+                            gloryPerCoin={rules.glory ? GLORY_PER_COIN : 0}
+                            mercenaryStrength={rules.mercenaryStrength || 0}
+                            disabled={hasDecided}
+                            onPick={(pledged) => voteOnAttack(index, pledged)}
+                          />
+                        ) : (
+                          <div className="text-xs text-ink-muted italic py-1">
+                            {!hasDecided ? (
+                              <span>{t('events.waitingToDecide')}</span>
+                            ) : Number(gameState.attackVotes[index]) > 0 ? (
+                              <span className="text-good font-medium not-italic lining-nums tabular-nums">
+                                {fmtCoins(Number(gameState.attackVotes[index]), i18n.language)}<CoinIcon />
+                              </span>
+                            ) : (
+                              <span className="text-war font-medium">{t('warchest.offeredNothing')}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
 
                   return (
                     <div key={index} className={voteColumnClass(index)}>
@@ -2061,7 +2186,11 @@ const PskovGame = ({ onMenu }) => {
                     return (
                       <div className="mb-3">
                         <p className="text-sm text-ink-light mb-1">
-                          {participants > 0 ? coinify(t('veche.attackers', { count: participants, cost: fmtCoins(costPerParticipant, i18n.language) })) : t('veche.noParticipants')}
+                          {participants === 0
+                            ? t('veche.noParticipants')
+                            : funding.warChest
+                            ? chestNote(funding.warChest)
+                            : coinify(t('veche.attackers', { count: participants, cost: fmtCoins(costPerParticipant, i18n.language) }))}
                         </p>
                         {!allCanAfford && participants > 0 && (
                           <p className="text-sm text-war mb-1">{coinify(t('veche.cannotAffordAttack', { factions: insufficientFunds.map(f => t(`factions.${f}`)).join(', '), cost: fmtCoins(costPerParticipant, i18n.language) }))}</p>

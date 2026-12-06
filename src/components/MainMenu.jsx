@@ -4,7 +4,7 @@ import { toggleLanguage } from '../i18n';
 import { useGameStore } from '../store/gameStore';
 import { FACTION_CARDS, MAP_IMAGE } from '../imageAssets';
 import { DISCORD_URL } from '../config';
-import { PLAYABLE_RULE_VERSIONS, LATEST_RULES, isPlayableRuleVersion } from '../game';
+import { RULE_VERSIONS, PLAYABLE_RULE_VERSIONS, LATEST_RULES, isPlayableRuleVersion } from '../game';
 
 const FACTIONS = ['Nobles', 'Merchants', 'Commoners'];
 
@@ -30,7 +30,20 @@ const FACTION_CARD_COLORS = {
 const RULES_KEY = 'veche.rules';
 const OLD_CLASSIC_RULES_KEY = 'veche.classicRules';
 
+// A draft can be tried with ?rules=<id> in the address. It is offered for solo and hot-seat
+// games only, it is never stored, and it is not published: a draft may still change, so the
+// games it is used for are for trying it out, not for keeping.
+const draftFromUrl = () => {
+  try {
+    const asked = new URLSearchParams(window.location.search).get('rules');
+    const version = RULE_VERSIONS.find((v) => v.id === asked && v.draft);
+    return version ? version.id : null;
+  } catch { return null; }
+};
+
 const readRulesChoice = () => {
+  const draft = draftFromUrl();
+  if (draft) return draft;
   try {
     const stored = localStorage.getItem(RULES_KEY);
     if (isPlayableRuleVersion(stored)) return stored;
@@ -41,7 +54,7 @@ const readRulesChoice = () => {
 
 const storeRulesChoice = (id) => {
   try {
-    if (id === LATEST_RULES) localStorage.removeItem(RULES_KEY);
+    if (!isPlayableRuleVersion(id) || id === LATEST_RULES) localStorage.removeItem(RULES_KEY);
     else localStorage.setItem(RULES_KEY, id);
     localStorage.removeItem(OLD_CLASSIC_RULES_KEY);
   } catch { /* storage unavailable */ }
@@ -63,6 +76,12 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
     setRulesVersion(id);
   };
   const rulesName = (id) => t(`rules.versions.${id}.name`);
+  // The versions on offer: the published ones, and a draft if the address asked for one
+  const draftOnOffer = draftFromUrl();
+  const rulesOnOffer = draftOnOffer
+    ? [RULE_VERSIONS.find((v) => v.id === draftOnOffer), ...PLAYABLE_RULE_VERSIONS]
+    : PLAYABLE_RULE_VERSIONS;
+  const isDraft = !isPlayableRuleVersion(rulesVersion);
   const gameOptions = { ruleset: rulesVersion };
   const error = useGameStore((state) => state.error);
   const clearError = useGameStore((state) => state.clearError);
@@ -334,7 +353,7 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
                   <legend className="font-medium text-ink">{t('rules.title')}</legend>
                   <p className="text-xs text-ink-muted mb-1.5">{t('rules.appliesTo')}</p>
                   <div className="space-y-1.5">
-                    {PLAYABLE_RULE_VERSIONS.map((version) => (
+                    {rulesOnOffer.map((version) => (
                       <label key={version.id} className="flex items-start gap-2 text-ink-light cursor-pointer">
                         <input
                           type="radio"
@@ -346,6 +365,7 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
                         <span>
                           <span className="font-medium text-ink">{rulesName(version.id)}</span>
                           {version.id === LATEST_RULES && <span className="text-ink-muted"> · {t('rules.latest')}</span>}
+                          {version.draft && <span className="text-ink-muted"> · {t('rules.draft')}</span>}
                           <span className="block text-xs text-ink-muted">{t(`rules.versions.${version.id}.desc`)}</span>
                         </span>
                       </label>
@@ -376,11 +396,13 @@ export const MainMenu = ({ savedGame, onContinue, onStartLocal, onStartSolo, onC
                   />
                 </div>
 
-                {/* Create room button */}
+                {/* Create room button (a draft is for solo and hot-seat only) */}
+                {isDraft && <p className="text-xs text-ink-muted">{t('rules.draftLocalOnly')}</p>}
                 <button
                   onClick={handleCreateRoom}
-                  disabled={isLoading}
-                  className="w-full btn-accent py-3 px-6"
+                  disabled={isLoading || isDraft}
+                  title={isDraft ? t('rules.draftLocalOnly') : undefined}
+                  className={`w-full btn-accent py-3 px-6 ${isDraft ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   {isLoading ? t('menu.creating') : t('menu.createGame')}
                 </button>

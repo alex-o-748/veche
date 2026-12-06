@@ -45,8 +45,22 @@
       "classic": {
         "name": "Classic",
         "desc": "No Glory, no siege of Pskov, no Voevoda or Posadnik: the game as it was."
+      },
+      "warchest": {
+        "name": "War chest",
+        "desc": "Each faction puts into a battle what it chooses. A coin sends your own army, spare coins hire men, and every coin of a battle won earns its payer Glory."
+      },
+      "wartax": {
+        "name": "War tax",
+        "desc": "The war chest, with the Veche's level binding every faction: the middle of the three offers. You may go above it for more Glory."
+      },
+      "warcredit": {
+        "name": "War chest with the levy",
+        "desc": "The war chest, but the city calls up every army to defend it and bills its faction, whatever it offered. A faction that cannot pay owes half a coin more."
       }
-    }
+    },
+    "draft": "draft",
+    "draftLocalOnly": "A draft: solo and hot-seat only, and it may still change."
   },
   "lobby": {
     "title": "Game Lobby",
@@ -711,6 +725,27 @@
     "bannerSub": {
       "voevoda": "Election of the Voevoda",
       "posadnik": "Election of the Posadnik"
+    }
+  },
+  "warchest": {
+    "yourOffer": "What do you put in?",
+    "decline": "Nothing: your army stays at home.",
+    "declineLevied": "Nothing — but the city calls up your army all the same: {{cost}}○, or {{credit}}○ if your purse cannot cover it.",
+    "yourArmy": "your army marches",
+    "towardOthers": "into the chest · not enough to send your own army",
+    "hiredMen": "hired men +{{strength}}",
+    "gloryIfWon": "+{{glory}} Glory if we win",
+    "moreThanYouHave": "More than you have",
+    "offeredNothing": "put in nothing",
+    "armiesInField": "armies in the field: {{count}}",
+    "menHired": "hired men: {{count}}○ (+{{strength}})",
+    "calledUp": "called up: {{factions}}",
+    "levyExplainer": "The city calls up every army to defend it: a faction that puts in nothing is still billed {{cost}}○ for its own army, or {{credit}}○ if its purse cannot cover it.",
+    "billed": "billed",
+    "orderAttackBody": {
+      "weak": "A weak Order host (strength {{strength}}) marches on our lands. Each faction puts into the war chest what it chooses, up to {{cap}}○. If nothing is put in, the region is surrendered.",
+      "normal": "An Order host (strength {{strength}}) marches on our lands. Each faction puts into the war chest what it chooses, up to {{cap}}○. If nothing is put in, the region is surrendered.",
+      "strong": "A strong Order host (strength {{strength}}) marches on our lands. Each faction puts into the war chest what it chooses, up to {{cap}}○. If nothing is put in, the region is surrendered."
     }
   }
 }
