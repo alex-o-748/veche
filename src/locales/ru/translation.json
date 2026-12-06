@@ -177,6 +177,7 @@
     "weapons": "Оружие",
     "armor": "Доспехи",
     "strength": "Сила",
+    "totalStrength": "Общая сила всех фракций (с воеводой)",
     "constructionTurn": "{{faction}} — Ход строительства",
     "resetGame": "Сбросить игру",
     "menu": "Меню",

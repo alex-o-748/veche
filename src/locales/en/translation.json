@@ -177,6 +177,7 @@
     "weapons": "Weapons",
     "armor": "Armor",
     "strength": "Strength",
+    "totalStrength": "Combined strength of all factions (with the Voevoda)",
     "constructionTurn": "{{faction}} — Construction Turn",
     "resetGame": "Reset Game",
     "menu": "Menu",
